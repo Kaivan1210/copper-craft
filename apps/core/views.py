@@ -188,6 +188,15 @@ PUBLIC_MEDIA_PREFIXES = (
     "payments/qr_codes/",
 )
 
+SEEDED_MEDIA_FALLBACK_ALIASES = {
+    "kaivan-shah-upi-qr.jpg": "upi-qr-default.jpg",
+    "copper-water-pots.jpg": "cat-copper-water-pots.jpg",
+    "copper-bottles.jpg": "cat-copper-bottles.jpg",
+    "copper-jugs.jpg": "cat-copper-jugs.jpg",
+    "copper-glasses.jpg": "cat-copper-glasses.jpg",
+    "copper-utensils.jpg": "cat-copper-utensils.jpg",
+}
+
 
 def serve_public_media(request, path):
     """Serve public storefront/QR media in production while blocking private screenshots."""
@@ -196,4 +205,21 @@ def serve_public_media(request, path):
         raise Http404("Invalid media path.")
     if not any(normalized.startswith(prefix) for prefix in PUBLIC_MEDIA_PREFIXES):
         raise Http404("Media resource not publicly accessible.")
-    return static_serve(request, normalized, document_root=Path(settings.MEDIA_ROOT))
+
+    media_root = Path(settings.MEDIA_ROOT)
+    if (media_root / normalized).is_file():
+        return static_serve(request, normalized, document_root=media_root)
+
+    # Serverless hosts (e.g. Vercel) have ephemeral /tmp media; fall back to bundled static assets
+    static_images_root = Path(settings.BASE_DIR) / "static" / "images"
+    if (static_images_root / normalized).is_file():
+        return static_serve(request, normalized, document_root=static_images_root)
+
+    filename = PurePosixPath(normalized).name
+    mapped_name = SEEDED_MEDIA_FALLBACK_ALIASES.get(filename, filename)
+    if (static_images_root / mapped_name).is_file():
+        return static_serve(request, mapped_name, document_root=static_images_root)
+    if (static_images_root / "products" / mapped_name).is_file():
+        return static_serve(request, f"products/{mapped_name}", document_root=static_images_root)
+
+    return static_serve(request, normalized, document_root=media_root)

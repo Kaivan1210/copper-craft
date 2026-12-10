@@ -5,6 +5,7 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 cryptography==51.0.1
+dj-database-url==2.3.0
 Django==5.1.15
 firebase-admin==6.9.0
 google-api-core==2.46.0
@@ -34,6 +35,7 @@ packaging==26.4
 pillow==11.3.0
 proto-plus==1.29.0
 protobuf==7.36.2
+psycopg2-binary==2.9.10
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycparser==3.12

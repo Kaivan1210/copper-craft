@@ -693,7 +693,7 @@ class Command(BaseCommand):
                         existing_primary.delete()
                     ProductImage.objects.create(
                         product=product,
-                        image=ContentFile(hd_bytes, name=f"hd-{slug}.jpg"),
+                        image=ContentFile(hd_bytes, name=f"{sku.lower()}.jpg"),
                         alt_text=name,
                         sort_order=1,
                         is_primary=True,
@@ -724,7 +724,7 @@ class Command(BaseCommand):
                 if fallback_img and fallback_img.is_file():
                     ProductImage.objects.create(
                         product=product,
-                        image=ContentFile(fallback_img.read_bytes(), name=f"{slug}.jpg"),
+                        image=ContentFile(fallback_img.read_bytes(), name=fallback_img.name),
                         alt_text=name,
                         sort_order=1,
                         is_primary=True,
