@@ -34,6 +34,14 @@ from apps.products.models import (
 from apps.reviews.models import ProductReview
 
 
+def _safe_get_or_create(model, defaults=None, **lookup):
+    """Return the first matching row or create one cleanly, avoiding MultipleObjectsReturned on re-seeds."""
+    existing = model.objects.filter(**lookup).order_by("id").first()
+    if existing is not None:
+        return existing, False
+    return model.objects.create(**lookup, **(defaults or {})), True
+
+
 class Command(BaseCommand):
     help = "Seed initial Copper Craft storefront configuration and sample development products."
 
@@ -61,7 +69,8 @@ class Command(BaseCommand):
         )
         cache.delete("cc:site_settings")
 
-        site_settings, site_created = SiteSettings.objects.get_or_create(
+        site_settings, site_created = _safe_get_or_create(
+            SiteSettings,
             site_name="Copper Craft",
             defaults={
                 "tagline": "Handcrafted 99.9% Pure Copper Drinkware & Utensils",
@@ -195,7 +204,8 @@ class Command(BaseCommand):
             ),
         ]
         for title, slug, summary, content in policies_data:
-            PolicyPage.objects.get_or_create(
+            _safe_get_or_create(
+                PolicyPage,
                 slug=slug,
                 defaults={
                     "title": title,
@@ -223,7 +233,8 @@ class Command(BaseCommand):
             ("YouTube", "", "https://youtube.com", NavigationLink.Location.SOCIAL, 3),
         ]
         for label, url_name, custom_path, location, order in nav_seed:
-            NavigationLink.objects.get_or_create(
+            _safe_get_or_create(
+                NavigationLink,
                 label=label,
                 location=location,
                 defaults={
@@ -234,7 +245,8 @@ class Command(BaseCommand):
                 },
             )
 
-        HeroBanner.objects.get_or_create(
+        _safe_get_or_create(
+            HeroBanner,
             headline="Heirloom Copperware Shaped by Fire, Hammer, and Time",
             defaults={
                 "eyebrow": "Artisan Forged • 99.9% Pure Copper",
@@ -249,7 +261,8 @@ class Command(BaseCommand):
             },
         )
 
-        brand_story, _ = BrandStory.objects.get_or_create(
+        brand_story, _ = _safe_get_or_create(
+            BrandStory,
             headline="Three Generations of Heavy-Gauge Metalwork",
             defaults={
                 "eyebrow": "Our Craftsmanship",
@@ -304,7 +317,8 @@ class Command(BaseCommand):
             ),
         ]
         for step_label, title, desc, note, order in care_steps:
-            CareGuideItem.objects.get_or_create(
+            _safe_get_or_create(
+                CareGuideItem,
                 title=title,
                 defaults={
                     "step_label": step_label,
@@ -315,7 +329,8 @@ class Command(BaseCommand):
                 },
             )
 
-        PromotionalBanner.objects.get_or_create(
+        _safe_get_or_create(
+            PromotionalBanner,
             title="Curate a Complete Table Set with Signature Hammered Vessels",
             defaults={
                 "eyebrow": "Atelier Dispatch • Seasonal Showcase",
@@ -358,7 +373,8 @@ class Command(BaseCommand):
             ),
         ]
         for badge, title, desc, order in propositions:
-            ValueProposition.objects.get_or_create(
+            _safe_get_or_create(
+                ValueProposition,
                 title=title,
                 defaults={
                     "badge_label": badge,
@@ -765,7 +781,8 @@ class Command(BaseCommand):
             ),
         ]
         for prod, rating, title, comment in sample_reviews:
-            ProductReview.objects.get_or_create(
+            _safe_get_or_create(
+                ProductReview,
                 product=prod,
                 user=reviewer,
                 defaults={
