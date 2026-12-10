@@ -522,7 +522,7 @@ class Command(BaseCommand):
             ("Geometric Diamond Carved Copper Matka Pot (5L)", "geometric-design-copper-matka-pot", "CC-WP-07", "Crisp diamond lattice relief pattern hand-embossed across a generous pure copper vessel.", 5000, 1720, "24 cm x 24 cm x 29 cm", "Geometric", Decimal("4999.00"), Decimal("4399.00"), 19, False, True, 90),
             ("Royal Samovar Copper Water Pot with Wooden Handles (6L)", "wooden-handle-copper-water-pot", "CC-WP-08", "Chef-grade cylindrical copper dispenser with turned hardwood handles and wrought-iron stand.", 6000, 2100, "26 cm x 21 cm x 38 cm", "Satin & Wood", Decimal("6299.00"), Decimal("5499.00"), 14, False, True, 88),
             ("Royal Ribbed Fluted Copper Water Pot (5L)", "royal-ribbed-copper-water-pot", "CC-WP-09", "Sculptural melon-ribbed mirror-burnished copper matka crafted for dining table centerpieces.", 5000, 1690, "23 cm x 23 cm x 29 cm", "Ribbed Mirror", Decimal("5499.00"), Decimal("4699.00"), 17, True, True, 93),
-            ("Tree of Life Hand-Etched Copper Water Pot (6L)", "tree-of-life-copper-water-pot", "CC-WP-10", "Hammered copper vessel featuring a blackened Tree of Life botanical etching and black collar.", 6000, 1820, "23 cm x 23 cm x 31 cm", "Etched", Decimal("5799.00"), Decimal("4999.00"), 21, True, True, 95),
+            ("Tree of Life Hand-Etched Copper Water Pot (6L)", "tree-of-life-copper-water-pot", "CC-WP-10", "Hammered copper vessel featuring a blackened Tree of Life botanical etching and black collar.", 6000, 1820, "23 cm x 23 cm x 31 cm", "Etched", Decimal("5799.00"), Decimal("4999.00"), 21, False, True, 95),
             ("Luxury Matte & Baroque Copper Band Pot on Stand (7L)", "luxury-band-copper-pot-stand", "CC-WP-11", "Barrel-silhouette black finish dispenser wrapped in an engraved copper filigree band on black legs.", 7000, 2050, "21 cm x 21 cm x 39 cm", "Luxury Band", Decimal("6199.00"), Decimal("5399.00"), 16, False, True, 91),
             ("Ultra Premium Brushed Satin Copper Dispenser (8L)", "ultra-premium-satin-copper-dispenser", "CC-WP-12", "Minimalist heavy-gauge spun copper cylindrical dispenser with soft architectural satin sheen.", 8000, 2080, "22 cm x 22 cm x 35 cm", "Satin", Decimal("5699.00"), Decimal("4899.00"), 26, False, True, 87),
             ("Hammered Premium Deep Heritage Matka (8L)", "hammered-premium-heritage-matka", "CC-WP-13", "Extra-capacity deep hammered copper matka with stepped collar and heavy brass finial.", 8000, 2190, "25 cm x 25 cm x 33 cm", "Hammered", Decimal("5899.00"), Decimal("5099.00"), 20, True, True, 94),
@@ -532,7 +532,7 @@ class Command(BaseCommand):
             ("Micro-Textured Hammered Copper Dispenser on Stand (7L)", "texture-finish-copper-dispenser", "CC-WP-17", "Fine pebbled-dimple hand planishing all around the cylinder body on a wrought-iron pedestal.", 7000, 2020, "21 cm x 21 cm x 39 cm", "Micro-Hammered", Decimal("5299.00"), Decimal("4599.00"), 23, False, False, 84),
             ("Golden Royal Ornamental Embossed Copper Pot (7L)", "golden-royal-copper-water-pot", "CC-WP-18", "Baroque royal border bands framing finely stippled botanical relief across pure copper.", 7000, 1990, "22 cm x 22 cm x 34 cm", "Royal Embossed", Decimal("6499.00"), Decimal("5699.00"), 14, False, True, 91),
             ("Leaf Elegance Noir & Copper Etched Dispenser (7L)", "leaf-elegance-noir-copper-pot", "CC-WP-19", "Soft charcoal matte cylinder finished with a luminous etched copper leaf motif and lower brass band.", 7000, 1950, "22 cm x 22 cm x 34 cm", "Matte Etched", Decimal("5999.00"), Decimal("5199.00"), 19, False, True, 89),
-            ("Diamond Luxe Lattice Copper Pot with Brass Stand (8L)", "diamond-luxe-copper-pot-stand", "CC-WP-20", "Geometric lattice-patterned heavy-gauge copper cylinder elevated on a champagne brass stand.", 8000, 2210, "21 cm x 21 cm x 40 cm", "Diamond Lattice", Decimal("6699.00"), Decimal("5899.00"), 16, True, True, 96),
+            ("Diamond Luxe Lattice Copper Pot with Brass Stand (8L)", "diamond-luxe-copper-pot-stand", "CC-WP-20", "Geometric lattice-patterned heavy-gauge copper cylinder elevated on a champagne brass stand.", 8000, 2210, "21 cm x 21 cm x 40 cm", "Diamond Lattice", Decimal("6699.00"), Decimal("5899.00"), 16, False, True, 96),
         ]
 
         for (
@@ -647,6 +647,9 @@ class Command(BaseCommand):
                 product.regular_price = regular_price
                 product.sale_price = sale_price
                 product.save(update_fields=["regular_price", "sale_price"])
+            elif product.is_best_seller != is_best_seller and sku in {"CC-WP-10", "CC-WP-20"}:
+                product.is_best_seller = is_best_seller
+                product.save(update_fields=["is_best_seller"])
             created_products.append(product)
             stock_item, stock_created = StockItem.objects.get_or_create(
                 product=product,
@@ -673,7 +676,29 @@ class Command(BaseCommand):
                     display_order=2,
                 )
 
-            if sku.startswith("CC-WP-") and grid_image is not None and not product.images.exists():
+            hd_product_img = static_images_dir / "products" / f"{sku.lower()}.jpg"
+            existing_primary = product.images.filter(is_primary=True).first()
+            if sku.startswith("CC-WP-") and hd_product_img.is_file():
+                hd_bytes = hd_product_img.read_bytes()
+                needs_hd_upgrade = existing_primary is None
+                if not needs_hd_upgrade and existing_primary.image:
+                    try:
+                        with existing_primary.image.open("rb") as cur_file:
+                            needs_hd_upgrade = cur_file.read() != hd_bytes
+                    except OSError:
+                        needs_hd_upgrade = True
+                if needs_hd_upgrade:
+                    if existing_primary:
+                        existing_primary.image.delete(save=False)
+                        existing_primary.delete()
+                    ProductImage.objects.create(
+                        product=product,
+                        image=ContentFile(hd_bytes, name=f"hd-{slug}.jpg"),
+                        alt_text=name,
+                        sort_order=1,
+                        is_primary=True,
+                    )
+            elif sku.startswith("CC-WP-") and grid_image is not None and not product.images.exists():
                 idx = int(sku.split("-")[-1]) - 1
                 row, col = divmod(idx, 5)
                 img_w, img_h = grid_image.size
@@ -685,7 +710,7 @@ class Command(BaseCommand):
                 bottom = int((row + 1) * cell_h - cell_h * 0.105)
                 cropped = grid_image.crop((left, top, right, bottom))
                 buf = io.BytesIO()
-                cropped.save(buf, format="JPEG", quality=92)
+                cropped.save(buf, format="JPEG", quality=96, subsampling=0)
                 buf.seek(0)
                 ProductImage.objects.create(
                     product=product,
