@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}UPI QR Payment — {{ order.order_number }}{% endblock %}
 
@@ -224,7 +225,7 @@
         <div class="card__body" style="text-align:center;">
             <h2>{{ payment_settings.merchant_name }}</h2>
             <p class="text-muted">UPI ID: {{ payment_settings.upi_id }} • Amount: {{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</p>
-            <img src="{{ payment_settings.qr_code_image.url }}" alt="Enlarged UPI QR Code" class="qr-modal__img">
+            <img src="{{ payment_settings.qr_code_image.url }}" alt="Enlarged UPI QR Code" class="qr-modal__img" onerror="this.onerror=null;this.src='{% static 'images/upi-qr-default.jpg' %}';">
             <button type="button" class="btn btn--primary mt-md" data-qr-modal-close>Close</button>
         </div>
     </div>
