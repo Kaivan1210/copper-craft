@@ -1,0 +1,90 @@
+{% load static %}
+<footer class="site-footer">
+    <div class="container site-footer__grid">
+        <div class="footer-col footer-col--brand">
+            <a href="{% url 'core:home' %}" class="footer-brand__badge">
+                <img
+                    src="{% static 'images/copper-craft-logo.png' %}?v=20261210"
+                    alt="{{ site_settings.site_name|default:'Copper Craft' }}"
+                    class="footer-brand__img"
+                    onerror="this.onerror=null;this.src='{% static 'images/copper-craft-logo.jpg' %}';"
+                >
+            </a>
+            {% if site_settings and site_settings.footer_about_text %}
+                <p class="footer-text">{{ site_settings.footer_about_text }}</p>
+            {% endif %}
+
+            {% if social_links %}
+                <div class="social-links" aria-label="Social media">
+                    {% for social in social_links %}
+                        <a
+                            href="{{ social.get_href }}"
+                            class="social-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ social.label }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="footer-col">
+            <h3 class="footer-heading">Shop</h3>
+            <ul class="footer-links">
+                {% for link in footer_shop_links %}
+                    <li><a href="{{ link.get_href }}">{{ link.label }}</a></li>
+                {% endfor %}
+                {% for category in nav_categories|slice:":5" %}
+                    <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h3 class="footer-heading">Policies &amp; Support</h3>
+            <ul class="footer-links">
+                {% for link in footer_policy_links %}
+                    <li><a href="{{ link.get_href }}">{{ link.label }}</a></li>
+                {% endfor %}
+                {% for link in footer_support_links %}
+                    <li><a href="{{ link.get_href }}">{{ link.label }}</a></li>
+                {% empty %}
+                    <li><a href="{% url 'core:contact' %}">Contact Us</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h3 class="footer-heading">Contact</h3>
+            <ul class="footer-contact">
+                <li><strong>{{ site_settings.copyright_holder|default:"Kaivan Shah" }}</strong></li>
+                <li>
+                    {% with email=site_settings.contact_email|default:"kaivancs2024@gmail.com" %}
+                        <a href="mailto:{{ email }}">{{ email }}</a>
+                    {% endwith %}
+                </li>
+                <li>
+                    {% with phone=site_settings.contact_phone|default:"+91 76009 39493" %}
+                        <a href="tel:{{ phone }}">{{ phone }}</a>
+                    {% endwith %}
+                </li>
+                <li>{{ site_settings.business_address|default:"Ahmedabad" }}</li>
+                {% if site_settings and site_settings.business_hours %}
+                    <li>{{ site_settings.business_hours }}</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="site-footer__bottom">
+        <div class="container site-footer__bottom-inner">
+            <p>
+                &copy; {% now "Y" %}
+                {{ site_settings.copyright_holder|default:"Kaivan Shah" }}.
+                All rights reserved.
+            </p>
+        </div>
+    </div>
+</footer>

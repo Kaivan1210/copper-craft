@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Delete: {{ product.name }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Safe Deletion Check</span>
+                <h1 class="section-title">Delete {{ product.name }}?</h1>
+                <p class="text-muted">SKU: {{ product.sku }}</p>
+
+                {% if order_item_count > 0 %}
+                    <div class="alert alert--warning mt-md">
+                        <div>
+                            This product is referenced by <strong>{{ order_item_count }}</strong> historical order item(s) and cannot be permanently deleted.
+                            You can archive it instead so it no longer appears for new purchases while preserving order history.
+                        </div>
+                    </div>
+                    <form method="post" class="mt-md hero__actions">
+                        {% csrf_token %}
+                        <button type="submit" name="archive_instead" value="1" class="btn btn--primary">
+                            Archive Product Instead
+                        </button>
+                        <a href="{% url 'dashboard:product_list' %}" class="btn btn--outline">Cancel</a>
+                    </form>
+                {% else %}
+                    <p class="mt-md">
+                        No order records depend on this product. Deleting it will permanently remove the product, specifications, and gallery images.
+                    </p>
+                    <form method="post" class="mt-md hero__actions">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--primary">Confirm Permanent Delete</button>
+                        <a href="{% url 'dashboard:product_list' %}" class="btn btn--outline">Cancel</a>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}About — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container prose">
+        <span class="eyebrow">{{ brand_story.eyebrow|default:"Craftsmanship" }}</span>
+        <h1>{{ brand_story.headline|default:site_settings.site_name }}</h1>
+        {% if brand_story and brand_story.narrative %}
+            <p class="lead">{{ brand_story.narrative }}</p>
+        {% elif site_settings and site_settings.footer_about_text %}
+            <p class="lead">{{ site_settings.footer_about_text }}</p>
+        {% endif %}
+        {% if brand_story and brand_story.craftsmanship_quote %}
+            <blockquote class="story-quote story-quote--ink">
+                &ldquo;{{ brand_story.craftsmanship_quote }}&rdquo;
+            </blockquote>
+        {% endif %}
+    </div>
+
+    {% if value_propositions %}
+        <div class="container mt-lg">
+            <div class="grid grid--2">
+                {% for prop in value_propositions %}
+                    <div class="card">
+                        <div class="card__body">
+                            {% if prop.badge_label %}
+                                <span class="prop-card__num">{{ prop.badge_label }}</span>
+                            {% endif %}
+                            <h2 class="card__title">{{ prop.title }}</h2>
+                            <p class="card__text">{{ prop.description }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if care_items %}
+        <div class="container mt-lg">
+            <h2>Material &amp; Care Standards</h2>
+            <div class="grid grid--2 mt-md">
+                {% for item in care_items %}
+                    <div class="card">
+                        <div class="card__body">
+                            {% if item.step_label %}
+                                <span class="prop-card__num">{{ item.step_label }}</span>
+                            {% endif %}
+                            <h3 class="card__title">{{ item.title }}</h3>
+                            <p class="card__text">{{ item.description }}</p>
+                            {% if item.material_note %}
+                                <span class="badge">{{ item.material_note }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

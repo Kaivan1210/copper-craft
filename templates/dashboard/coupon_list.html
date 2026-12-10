@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Coupons — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Promotions</span>
+                <h1 class="section-title">Coupon Management</h1>
+            </div>
+            <a href="{% url 'dashboard:coupon_create' %}" class="btn btn--primary btn--sm">+ Create Coupon</a>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Min Order</th>
+                        <th>Uses</th>
+                        <th>Valid Window</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for coupon in coupons %}
+                        <tr>
+                            <td><strong>{{ coupon.code }}</strong></td>
+                            <td>
+                                {% if coupon.discount_type == 'percentage' %}
+                                    {{ coupon.discount_value }}%
+                                {% else %}
+                                    {{ site_settings.currency_symbol|default:"$" }}{{ coupon.discount_value }}
+                                {% endif %}
+                            </td>
+                            <td>{{ site_settings.currency_symbol|default:"$" }}{{ coupon.min_order_amount }}</td>
+                            <td>{{ coupon.times_used }}{% if coupon.usage_limit %} / {{ coupon.usage_limit }}{% endif %}</td>
+                            <td>{{ coupon.valid_from|date:"M d, Y" }} – {{ coupon.valid_until|date:"M d, Y" }}</td>
+                            <td>
+                                {% if coupon.is_currently_valid_window %}
+                                    <span class="badge badge--success">Active</span>
+                                {% elif not coupon.is_active %}
+                                    <span class="badge">Inactive</span>
+                                {% else %}
+                                    <span class="badge badge--warning">Expired / Scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="hero__actions">
+                                    <a href="{% url 'dashboard:coupon_edit' coupon.id %}" class="btn btn--outline btn--sm">Edit</a>
+                                    <form method="post" action="{% url 'dashboard:coupon_toggle' coupon.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--outline btn--sm">
+                                            {% if coupon.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7">No coupons created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

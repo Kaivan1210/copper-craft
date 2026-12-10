@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Bad Request (400){% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container error-page">
+        <span class="eyebrow">Error 400</span>
+        <h1>We could not process that request</h1>
+        <p>The request parameters appear invalid or incomplete. Please check and try again.</p>
+        <a href="{% url 'core:home' %}" class="btn btn--primary">Return Home</a>
+    </div>
+</section>
+{% endblock %}

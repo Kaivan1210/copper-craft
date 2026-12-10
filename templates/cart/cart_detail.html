@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Your Selection</span>
+                <h1 class="section-title">Shopping Cart</h1>
+            </div>
+            {% if items %}
+                <a href="{% url 'products:product_list' %}" class="section-link">Continue Shopping &rarr;</a>
+            {% endif %}
+        </div>
+
+        {% if items %}
+            <div class="cart-layout mt-md">
+                <div class="cart-items-list">
+                    {% for item in items %}
+                        <article class="card cart-item-card">
+                            <div class="cart-item-card__grid">
+                                <a href="{{ item.product.get_absolute_url }}" class="cart-item-card__media">
+                                    {% if item.product.primary_image %}
+                                        <img
+                                            src="{{ item.product.primary_image.image.url }}"
+                                            alt="{{ item.product.primary_image.alt_text|default:item.product.name }}"
+                                            class="cart-item-card__img"
+                                        >
+                                    {% else %}
+                                        <div class="cart-item-card__fallback">{{ item.product.category.name|slice:":1" }}</div>
+                                    {% endif %}
+                                </a>
+
+                                <div class="cart-item-card__info">
+                                    <span class="badge">{{ item.product.category.name }}</span>
+                                    <h2 class="card__title">
+                                        <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                                    </h2>
+                                    <p class="text-muted">
+                                        SKU: {{ item.product.sku }}
+                                        {% if item.selected_details %} • {{ item.selected_details }}{% endif %}
+                                    </p>
+                                    <p class="price">
+                                        {{ site_settings.currency_symbol|default:"₹" }}{{ item.live_unit_price }} each
+                                    </p>
+                                </div>
+
+                                <div class="cart-item-card__controls">
+                                    <form
+                                        method="post"
+                                        action="{% url 'cart:update_cart_item' item.id %}"
+                                        class="qty-stepper-form"
+                                        data-loading-form
+                                    >
+                                        {% csrf_token %}
+                                        <div class="qty-stepper" data-qty-stepper>
+                                            <button type="button" class="qty-stepper__btn" data-qty-minus aria-label="Decrease quantity">&minus;</button>
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ item.quantity }}"
+                                                min="0"
+                                                {% if not item.product.allow_backorder %}max="{{ item.product.available_stock }}"{% endif %}
+                                                class="form-control qty-stepper__input"
+                                                aria-label="Quantity for {{ item.product.name }}"
+                                            >
+                                            <button type="button" class="qty-stepper__btn" data-qty-plus aria-label="Increase quantity">+</button>
+                                        </div>
+                                        <button type="submit" class="btn btn--outline btn--sm" data-loading-label="Updating...">
+                                            Update
+                                        </button>
+                                    </form>
+
+                                    <div class="cart-item-card__total">
+                                        <span class="text-muted">Line Total</span>
+                                        <strong class="price">{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</strong>
+                                    </div>
+
+                                    <form method="post" action="{% url 'cart:remove_cart_item' item.id %}" data-loading-form>
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--ghost btn--sm" data-loading-label="Removing...">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <aside class="card cart-summary-card">
+                    <div class="card__body">
+                        <h2>Order Summary</h2>
+
+                        <dl class="summary-lines mt-md">
+                            <div class="summary-line">
+                                <dt>Subtotal</dt>
+                                <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ summary.subtotal }}</dd>
+                            </div>
+
+                            {% if summary.applied_coupon %}
+                                <div class="summary-line summary-line--discount">
+                                    <dt>
+                                        Discount ({{ summary.applied_coupon.code }})
+                                        <form method="post" action="{% url 'cart:remove_coupon' %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn--ghost btn--sm">Remove</button>
+                                        </form>
+                                    </dt>
+                                    <dd>-{{ site_settings.currency_symbol|default:"₹" }}{{ summary.discount_amount }}</dd>
+                                </div>
+                            {% endif %}
+
+                            <div class="summary-line">
+                                <dt>Shipping Estimate</dt>
+                                <dd>
+                                    {% if summary.shipping_estimate == 0 %}
+                                        Complimentary
+                                    {% else %}
+                                        {{ site_settings.currency_symbol|default:"₹" }}{{ summary.shipping_estimate }}
+                                    {% endif %}
+                                </dd>
+                            </div>
+
+                            <div class="summary-line summary-line--total">
+                                <dt>Estimated Total</dt>
+                                <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ summary.final_total }}</dd>
+                            </div>
+                        </dl>
+
+                        {% if summary.amount_to_free_shipping > 0 %}
+                            <p class="form-help mt-sm">
+                                Add {{ site_settings.currency_symbol|default:"₹" }}{{ summary.amount_to_free_shipping }} more for complimentary shipping.
+                            </p>
+                        {% endif %}
+
+                        <form method="post" action="{% url 'cart:apply_coupon' %}" class="mt-md" data-loading-form>
+                            {% csrf_token %}
+                            <label for="{{ coupon_form.code.id_for_label }}" class="form-label">Promotional Coupon</label>
+                            <div class="newsletter-form__row">
+                                {{ coupon_form.code }}
+                                <button type="submit" class="btn btn--outline btn--sm" data-loading-label="Applying...">
+                                    Apply
+                                </button>
+                            </div>
+                        </form>
+
+                        <a href="{% url 'orders:checkout' %}" class="btn btn--primary btn--full btn--lg mt-md">
+                            Proceed to Checkout
+                        </a>
+                    </div>
+                </aside>
+            </div>
+        {% else %}
+            <div class="empty-state mt-md">
+                <h2>Your shopping cart is empty</h2>
+                <p class="text-muted">Explore handcrafted copper water pots, bottles, jugs, glasses, and utensils.</p>
+                <div class="hero__actions mt-md" style="justify-content:center;">
+                    <a href="{% url 'products:product_list' %}" class="btn btn--primary">Explore Catalog</a>
+                    <a href="{% url 'products:wishlist' %}" class="btn btn--outline">View Wishlist</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

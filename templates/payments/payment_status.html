@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Status — {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Order {{ order.order_number }}</span>
+                <h1>Payment &amp; Order Status</h1>
+                <p><strong>Order Status:</strong> <span class="badge">{{ order.get_status_display }}</span></p>
+
+                {% if upi_payment %}
+                    <p><strong>Payment Reference:</strong> {{ upi_payment.payment_reference }}</p>
+                    <p><strong>Method:</strong> {{ upi_payment.payment_method }}</p>
+                    {% if upi_payment.utr_reference %}
+                        <p><strong>UTR / Transaction ID:</strong> {{ upi_payment.utr_reference }}</p>
+                    {% endif %}
+                    <p><strong>Amount:</strong> {{ site_settings.currency_symbol|default:"₹" }}{{ upi_payment.amount }}</p>
+                    <p>
+                        <strong>Verification Status:</strong>
+                        <span class="status-pill status-pill--{{ upi_payment.status }}">{{ upi_payment.get_status_display }}</span>
+                    </p>
+                    {% if upi_payment.rejection_reason %}
+                        <div class="alert alert--error mt-sm">
+                            <div><strong>Rejection Reason:</strong> {{ upi_payment.rejection_reason }}</div>
+                        </div>
+                    {% endif %}
+                {% elif payment %}
+                    <p><strong>Transaction Ref:</strong> {{ payment.transaction_reference }}</p>
+                    {% if payment.provider_payment_id %}
+                        <p><strong>Gateway Payment ID:</strong> {{ payment.provider_payment_id }}</p>
+                    {% endif %}
+                    <p><strong>Amount:</strong> {{ payment.currency }} {{ payment.amount }}</p>
+                    <p><strong>Payment Status:</strong> <span class="badge">{{ payment.get_status_display }}</span></p>
+                    {% if payment.failure_reason %}
+                        <p class="form-error">{{ payment.failure_reason }}</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">Awaiting payment initiation.</p>
+                {% endif %}
+
+                <div class="hero__actions mt-md">
+                    {% if upi_payment and upi_payment.can_submit_confirmation %}
+                        <a href="{% url 'payments:upi_payment' order.order_number %}" class="btn btn--primary">
+                            Open UPI QR &amp; Confirmation
+                        </a>
+                    {% elif order.status == 'pending' %}
+                        <a href="{% url 'payments:payment_checkout' order.order_number %}" class="btn btn--primary">
+                            Complete / Retry Payment
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn--outline">Order Details</a>
+                    <a href="{% url 'products:product_list' %}" class="btn btn--ghost">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

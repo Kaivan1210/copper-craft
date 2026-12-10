@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Category: {{ category.name }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Category Safety Check</span>
+                <h1 class="section-title">Delete {{ category.name }}?</h1>
+
+                {% if child_count > 0 %}
+                    <div class="alert alert--error mt-md">
+                        <div>This category has {{ child_count }} child subcategor{{ child_count|pluralize:"y,ies" }}. Reassign or remove child categories first.</div>
+                    </div>
+                    <a href="{% url 'dashboard:category_list' %}" class="btn btn--outline mt-md">Back to Categories</a>
+                {% elif dependent_products_count > 0 %}
+                    <div class="alert alert--warning mt-md">
+                        <div>
+                            <strong>{{ dependent_products_count }}</strong> product(s) currently belong to this category.
+                            Choose a replacement category below before deleting.
+                        </div>
+                    </div>
+                    {% if other_categories %}
+                        <form method="post" class="mt-md">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="id_reassign_to" class="form-label">Reassign Products To</label>
+                                <select id="id_reassign_to" name="reassign_to" class="form-control" required>
+                                    <option value="">-- Select Target Category --</option>
+                                    {% for cat in other_categories %}
+                                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="hero__actions">
+                                <button type="submit" class="btn btn--primary">Reassign &amp; Delete</button>
+                                <a href="{% url 'dashboard:category_list' %}" class="btn btn--outline">Cancel</a>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="mt-md text-muted">Create another category first so these products can be reassigned.</p>
+                        <a href="{% url 'dashboard:category_create' %}" class="btn btn--primary mt-sm">Create Category</a>
+                    {% endif %}
+                {% else %}
+                    <p class="mt-md">No products depend on this category. It is safe to delete.</p>
+                    <form method="post" class="mt-md hero__actions">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--primary">Confirm Delete</button>
+                        <a href="{% url 'dashboard:category_list' %}" class="btn btn--outline">Cancel</a>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

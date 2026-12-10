@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Account Orders</span>
+                <h1 class="section-title">Order History</h1>
+            </div>
+            <a href="{% url 'accounts:profile' %}" class="btn btn--outline btn--sm">Back to Account</a>
+        </div>
+
+        {% if orders %}
+            <div class="table-wrap mt-md">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Tracking</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td><strong>{{ order.order_number }}</strong></td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td><span class="badge">{{ order.get_status_display }}</span></td>
+                                <td>
+                                    {% if order.shipment and order.shipment.tracking_number %}
+                                        {{ order.shipment.tracking_number }}
+                                    {% elif order.shipment %}
+                                        {{ order.shipment.get_status_display }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</td>
+                                <td>
+                                    <div class="hero__actions">
+                                        <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn--outline btn--sm">Details</a>
+                                        <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn--ghost btn--sm">Invoice</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state mt-md">
+                <p>You have not placed any orders yet.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn--primary mt-md">Shop Catalog</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

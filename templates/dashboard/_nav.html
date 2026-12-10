@@ -1,0 +1,20 @@
+<div class="dashboard-bar mb-md">
+    <div class="dashboard-bar__links" role="navigation" aria-label="Store management">
+        <a href="{% url 'dashboard:index' %}" class="pill {% if request.resolver_match.url_name == 'index' %}pill--active{% endif %}">Overview</a>
+        <a href="{% url 'dashboard:analytics' %}" class="pill {% if request.resolver_match.url_name == 'analytics' %}pill--active{% endif %}">Analytics</a>
+        <a href="{% url 'dashboard:reports' %}" class="pill {% if request.resolver_match.url_name == 'reports' %}pill--active{% endif %}">Reports</a>
+        <a href="{% url 'dashboard:product_list' %}" class="pill {% if 'product' in request.resolver_match.url_name %}pill--active{% endif %}">Products</a>
+        <a href="{% url 'dashboard:category_list' %}" class="pill {% if 'category' in request.resolver_match.url_name %}pill--active{% endif %}">Categories</a>
+        <a href="{% url 'dashboard:inventory_list' %}" class="pill {% if 'inventory' in request.resolver_match.url_name or 'stock' in request.resolver_match.url_name %}pill--active{% endif %}">Inventory</a>
+        <a href="{% url 'dashboard:order_list' %}" class="pill {% if 'order' in request.resolver_match.url_name %}pill--active{% endif %}">Orders</a>
+        <a href="{% url 'dashboard:payment_verification_list' %}" class="pill {% if 'payment_verification' in request.resolver_match.url_name %}pill--active{% endif %}">Verify Payments</a>
+        <a href="{% url 'dashboard:payment_settings' %}" class="pill {% if request.resolver_match.url_name == 'payment_settings' %}pill--active{% endif %}">UPI &amp; WhatsApp</a>
+        <a href="{% url 'dashboard:coupon_list' %}" class="pill {% if 'coupon' in request.resolver_match.url_name %}pill--active{% endif %}">Coupons</a>
+        <a href="{% url 'dashboard:shipping_settings' %}" class="pill {% if 'shipping' in request.resolver_match.url_name %}pill--active{% endif %}">Shipping</a>
+        <a href="{% url 'dashboard:content_hub' %}" class="pill {% if 'content' in request.resolver_match.url_name or 'promo' in request.resolver_match.url_name or 'brand' in request.resolver_match.url_name or 'site_settings' in request.resolver_match.url_name or 'newsletter' in request.resolver_match.url_name %}pill--active{% endif %}">Content CMS</a>
+    </div>
+    <div class="hero__actions">
+        <a href="{% url 'dashboard:product_create' %}" class="btn btn--primary btn--sm">+ Add Product</a>
+        <a href="{% url 'products:product_list' %}" class="btn btn--outline btn--sm">View Storefront</a>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*firebase*adminsdk*.json
+firebase-service-account*.json
+serviceAccountKey*.json
+
+# Django Static & Media Outputs
+staticfiles/
+media/*
+!media/.gitkeep
+
+# Logs & Local Databases
+*.log
+*.sqlite3
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

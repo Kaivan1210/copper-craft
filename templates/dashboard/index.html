@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Store Management — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Store Management</span>
+                <h1 class="section-title">{{ site_settings.site_name|default:"Storefront" }} Operations</h1>
+            </div>
+            <form method="get" class="filter-form">
+                {{ filter_form.date_from }}
+                {{ filter_form.date_to }}
+                <button type="submit" class="btn btn--outline btn--sm">Apply Period</button>
+                <a href="{% url 'dashboard:index' %}" class="btn btn--ghost btn--sm">All Time</a>
+            </form>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="grid grid--4 mt-md">
+            <div class="card">
+                <div class="card__body">
+                    <span class="text-muted">Recognized Revenue (Paid)</span>
+                    <div class="price price--lg">{{ site_settings.currency_symbol|default:"₹" }}{{ metrics.recognized_revenue }}</div>
+                    <small class="text-muted">Refunded: {{ site_settings.currency_symbol|default:"₹" }}{{ metrics.refunded_total }}</small>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card__body">
+                    <span class="text-muted">Total Orders</span>
+                    <div class="price price--lg">{{ metrics.total_orders }}</div>
+                    <small class="text-muted">Awaiting processing: {{ metrics.awaiting_processing_count }}</small>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card__body">
+                    <span class="text-muted">Completed / Cancelled</span>
+                    <div class="price price--lg">{{ metrics.completed_orders_count }} / {{ metrics.cancelled_orders_count }}</div>
+                    <small class="text-muted">Pending payment: {{ metrics.pending_payment_count }}</small>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card__body">
+                    <span class="text-muted">Customers &amp; Catalog</span>
+                    <div class="price price--lg">{{ metrics.registered_customers_count }} customers</div>
+                    <small class="text-muted">
+                        {{ metrics.active_products_count }} active • {{ metrics.low_stock_count }} low stock • {{ metrics.out_of_stock_count }} out
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col-grid mt-lg">
+            <div class="card">
+                <div class="card__body">
+                    <div class="section-header">
+                        <h2>Best-Selling Products (Paid Orders)</h2>
+                        <a href="{% url 'dashboard:reports' %}?type=products" class="section-link">Product Report &rarr;</a>
+                    </div>
+                    <ul class="stack-list">
+                        {% for item in metrics.best_selling_products %}
+                            <li class="stack-list__item product-card__meta">
+                                <span><strong>{{ item.product_name }}</strong> ({{ item.product_sku }})</span>
+                                <span>{{ item.units_sold }} sold • {{ site_settings.currency_symbol|default:"₹" }}{{ item.revenue }}</span>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted">No confirmed product sales recorded in this period.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <div class="section-header">
+                        <h2>Low &amp; Out-of-Stock Alerts</h2>
+                        <a href="{% url 'dashboard:inventory_list' %}?stock_filter=low" class="section-link">Manage Inventory &rarr;</a>
+                    </div>
+                    <ul class="stack-list">
+                        {% for item in low_stock_items %}
+                            <li class="stack-list__item product-card__meta">
+                                <span>
+                                    <strong>{{ item.product.name }}</strong> ({{ item.product.sku }}) —
+                                    <span class="badge {% if item.available_quantity <= 0 %}badge--danger{% else %}badge--warning{% endif %}">
+                                        {{ item.available_quantity }} left
+                                    </span>
+                                </span>
+                                <a href="{% url 'dashboard:stock_adjust' item.product.id %}" class="btn btn--outline btn--sm">Adjust</a>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted">All products are above low-stock thresholds.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

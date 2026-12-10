@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container two-col-grid">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Step 1 of 2 • Delivery Details</span>
+                <h1>Select or Add Delivery Address</h1>
+
+                <form method="post" novalidate data-loading-form>
+                    {% csrf_token %}
+                    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+
+                    {% if saved_addresses %}
+                        <div class="form-group">
+                            <span class="form-label">Saved Delivery Addresses</span>
+                            <div class="stack-list">
+                                {% for addr in saved_addresses %}
+                                    <label class="card" style="padding:0.85rem; cursor:pointer;">
+                                        <span class="check-label">
+                                            <input
+                                                type="radio"
+                                                name="selected_address"
+                                                value="{{ addr.id }}"
+                                                {% if addr.is_default %}checked{% endif %}
+                                                data-address-choice
+                                            >
+                                            <span>
+                                                <strong>{{ addr.label }}</strong> — {{ addr.full_name }} ({{ addr.phone_number }})<br>
+                                                <small class="text-muted">
+                                                    {{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %},
+                                                    {{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}, {{ addr.country }}
+                                                </small>
+                                            </span>
+                                        </span>
+                                    </label>
+                                {% endfor %}
+                                <label class="card" style="padding:0.85rem; cursor:pointer;">
+                                    <span class="check-label">
+                                        <input
+                                            type="radio"
+                                            name="selected_address"
+                                            value="new"
+                                            {% if not default_address %}checked{% endif %}
+                                            data-address-choice
+                                        >
+                                        <strong>Use a new delivery address</strong>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    {% else %}
+                        <input type="hidden" name="selected_address" value="new">
+                    {% endif %}
+
+                    <div id="new-address-fields" data-new-address-fields>
+                        {% for field in form %}
+                            {% if field.name != "notes" %}
+                                <div class="form-group">
+                                    {% if field.field.widget.input_type == "checkbox" %}
+                                        <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+                                    {% else %}
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">Delivery Notes (optional)</label>
+                        {{ form.notes }}
+                    </div>
+
+                    {% if upi_qr_enabled %}
+                        <div class="form-group">
+                            <span class="form-label">Payment Method</span>
+                            <div class="stack-list">
+                                <label class="card" style="padding:0.85rem; cursor:pointer;">
+                                    <span class="check-label">
+                                        <input type="radio" name="payment_option" value="upi_qr" checked>
+                                        <span>
+                                            <strong>UPI QR Code &amp; WhatsApp Confirmation</strong><br>
+                                            <small class="text-muted">
+                                                Scan {{ payment_settings.merchant_name }} UPI QR via Google Pay, PhonePe, or Paytm and share confirmation on WhatsApp.
+                                            </small>
+                                        </span>
+                                    </span>
+                                </label>
+                                {% if razorpay_enabled %}
+                                    <label class="card" style="padding:0.85rem; cursor:pointer;">
+                                        <span class="check-label">
+                                            <input type="radio" name="payment_option" value="razorpay">
+                                            <span>
+                                                <strong>Online Gateway (Razorpay)</strong><br>
+                                                <small class="text-muted">Pay via Razorpay Cards / NetBanking / UPI.</small>
+                                            </span>
+                                        </span>
+                                    </label>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn--primary btn--full btn--lg" data-loading-label="Creating order...">
+                        Confirm Order &amp; Proceed to Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card__body">
+                <h2>Order Summary</h2>
+                <ul class="stack-list mt-md">
+                    {% for item in items %}
+                        <li class="stack-list__item product-card__meta">
+                            <span>
+                                <strong>{{ item.product.name }}</strong> &times; {{ item.quantity }}
+                            </span>
+                            <span>{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <dl class="summary-lines mt-md">
+                    <div class="summary-line">
+                        <dt>Subtotal</dt>
+                        <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ summary.subtotal }}</dd>
+                    </div>
+                    {% if summary.applied_coupon %}
+                        <div class="summary-line summary-line--discount">
+                            <dt>Discount ({{ summary.applied_coupon.code }})</dt>
+                            <dd>-{{ site_settings.currency_symbol|default:"₹" }}{{ summary.discount_amount }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if summary.tax_amount > 0 %}
+                        <div class="summary-line">
+                            <dt>Estimated Tax</dt>
+                            <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ summary.tax_amount }}</dd>
+                        </div>
+                    {% endif %}
+                    <div class="summary-line">
+                        <dt>Shipping</dt>
+                        <dd>
+                            {% if summary.shipping_estimate == 0 %}
+                                Complimentary
+                            {% else %}
+                                {{ site_settings.currency_symbol|default:"₹" }}{{ summary.shipping_estimate }}
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="summary-line summary-line--total">
+                        <dt>Total</dt>
+                        <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ summary.final_total }}</dd>
+                    </div>
+                </dl>
+
+                {% if summary.shipping_settings %}
+                    <p class="form-help mt-md">
+                        {{ summary.shipping_settings.carrier_name }} • Estimated delivery:
+                        {{ summary.shipping_settings.estimated_min_days }}–{{ summary.shipping_settings.estimated_max_days }} business days.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

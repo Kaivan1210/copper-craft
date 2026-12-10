@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Business Analytics — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Live Store Analytics</span>
+                <h1 class="section-title">Sales &amp; Performance Analytics</h1>
+            </div>
+            <a href="{% url 'dashboard:reports' %}" class="btn btn--outline btn--sm">Open CSV Reports</a>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="alert alert--info mb-md">
+            <div>
+                <strong>Revenue Methodology:</strong> Sales and category revenue include only confirmed paid orders
+                (<code>Paid</code>, <code>Processing</code>, <code>Packed</code>, <code>Shipped</code>, <code>Delivered</code>).
+                Unpaid (<code>Pending payment</code>), <code>Cancelled</code>, <code>Refund pending</code>, and <code>Refunded</code> orders are excluded.
+            </div>
+        </div>
+
+        <form method="get" class="card mb-md">
+            <div class="card__body filter-bar__grid">
+                <div>
+                    <label for="{{ filter_form.granularity.id_for_label }}" class="form-label">Granularity</label>
+                    {{ filter_form.granularity }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.date_from.id_for_label }}" class="form-label">From Date</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.date_to.id_for_label }}" class="form-label">To Date</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="filter-bar__actions">
+                    <button type="submit" class="btn btn--primary btn--sm">Update Charts</button>
+                    <a href="{% url 'dashboard:analytics' %}" class="btn btn--outline btn--sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="grid grid--4 mb-md">
+            <div class="card"><div class="card__body"><span class="text-muted">Recognized Revenue</span><div class="price price--lg">{{ site_settings.currency_symbol|default:"₹" }}{{ metrics.recognized_revenue }}</div></div></div>
+            <div class="card"><div class="card__body"><span class="text-muted">Total Orders</span><div class="price price--lg">{{ metrics.total_orders }}</div></div></div>
+            <div class="card"><div class="card__body"><span class="text-muted">Awaiting Processing</span><div class="price price--lg">{{ metrics.awaiting_processing_count }}</div></div></div>
+            <div class="card"><div class="card__body"><span class="card__label text-muted">Refunded Total</span><div class="price price--lg">{{ site_settings.currency_symbol|default:"₹" }}{{ metrics.refunded_total }}</div></div></div>
+        </div>
+
+        <div class="two-col-grid">
+            <div class="card">
+                <div class="card__body">
+                    <h2>Revenue Over Time ({{ chart_data.granularity|title }})</h2>
+                    <canvas id="salesChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <h2>Order Status Distribution</h2>
+                    <canvas id="statusChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-lg">
+            <div class="card__body">
+                <h2>Category Revenue Performance</h2>
+                <canvas id="categoryChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+{{ chart_data|json_script:"analytics-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const dataEl = document.getElementById("analytics-chart-data");
+        if (!dataEl || typeof Chart === "undefined") return;
+        const payload = JSON.parse(dataEl.textContent);
+
+        const salesCtx = document.getElementById("salesChart");
+        if (salesCtx) {
+            new Chart(salesCtx, {
+                type: "line",
+                data: {
+                    labels: payload.sales_labels,
+                    datasets: [{
+                        label: "Recognized Revenue",
+                        data: payload.sales_revenue,
+                        borderColor: "#b86239",
+                        backgroundColor: "rgba(184, 98, 57, 0.16)",
+                        fill: true,
+                        tension: 0.25
+                    }]
+                }
+            });
+        }
+
+        const statusCtx = document.getElementById("statusChart");
+        if (statusCtx) {
+            new Chart(statusCtx, {
+                type: "doughnut",
+                data: {
+                    labels: payload.status_labels,
+                    datasets: [{
+                        data: payload.status_counts,
+                        backgroundColor: ["#b86239", "#3b2820", "#d78a60", "#693319", "#1e573b", "#8b2323", "#7c5112", "#25496d", "#6c5a4f"]
+                    }]
+                }
+            });
+        }
+
+        const catCtx = document.getElementById("categoryChart");
+        if (catCtx) {
+            new Chart(catCtx, {
+                type: "bar",
+                data: {
+                    labels: payload.category_labels,
+                    datasets: [{
+                        label: "Category Revenue",
+                        data: payload.category_revenue,
+                        backgroundColor: "#8b4726"
+                    }]
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

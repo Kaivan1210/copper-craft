@@ -1,0 +1,9 @@
+Hello {{ recipient_name }},
+
+Welcome to {{ site_name }}! Your customer account is ready.
+
+You can manage your delivery addresses, wishlist, and order history anytime from your account profile.
+
+Warm regards,
+{{ site_name }} Team
+{{ contact_email }}

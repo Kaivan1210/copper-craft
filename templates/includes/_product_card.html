@@ -1,0 +1,99 @@
+{% load static %}
+<article class="card product-card {% if not product.is_available_for_purchase %}product-card--oos{% endif %}">
+    <div class="product-card__media-wrap">
+        <a href="{{ product.get_absolute_url }}" class="product-card__media">
+            {% if product.primary_image %}
+                <img
+                    src="{{ product.primary_image.image.url }}"
+                    alt="{{ product.primary_image.alt_text|default:product.name }}"
+                    class="card__img product-card__img"
+                    loading="lazy"
+                >
+            {% else %}
+                <img
+                    src="{% static 'images/cat-' %}{{ product.category.slug }}.jpg"
+                    alt="{{ product.name }}"
+                    class="card__img product-card__img"
+                    loading="lazy"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                >
+                <div class="product-card__fallback" aria-label="{{ product.name }}" style="display:none;">
+                    <span class="product-card__vessel-icon" aria-hidden="true"></span>
+                    <span class="product-card__fallback-meta">{{ product.finish_type }}</span>
+                </div>
+            {% endif %}
+        </a>
+
+        <form
+            method="post"
+            action="{% url 'products:toggle_wishlist' product.id %}"
+            class="wishlist-toggle-form"
+            data-wishlist-form
+        >
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button
+                type="submit"
+                class="wishlist-btn {% if product.id in wishlist_product_ids %}is-saved{% endif %}"
+                aria-label="Toggle wishlist for {{ product.name }}"
+                aria-pressed="{% if product.id in wishlist_product_ids %}true{% else %}false{% endif %}"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 21s-7-4.35-9.33-8.55C.77 9.04 2.47 4.75 6.38 4.1A5.2 5.2 0 0 1 12 6.86 5.2 5.2 0 0 1 17.62 4.1c3.91.65 5.61 4.94 3.71 8.35C19 16.65 12 21 12 21Z"/>
+                </svg>
+            </button>
+        </form>
+
+        {% if not product.is_available_for_purchase %}
+            <span class="product-card__tag product-card__tag--oos">Out of Stock</span>
+        {% elif product.is_on_sale %}
+            <span class="product-card__tag">Sale</span>
+        {% elif product.is_best_seller %}
+            <span class="product-card__tag product_card__tag--warm product-card__tag--warm">Best Seller</span>
+        {% endif %}
+    </div>
+
+    <div class="card__body product-card__body">
+        <div class="product-card__meta">
+            <span class="badge">{{ product.category.name }}</span>
+            <span class="product-card__purity">{{ product.purity_grade }}</span>
+        </div>
+
+        <h3 class="card__title">
+            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        </h3>
+        <p class="card__text">{{ product.short_description|truncatewords:14 }}</p>
+
+        <div class="product-card__actions">
+            <div class="product-card__price-group">
+                <span class="price">{{ site_settings.currency_symbol|default:"₹" }}{{ product.price }}</span>
+                {% if product.is_on_sale %}
+                    <span class="price-compare">{{ site_settings.currency_symbol|default:"₹" }}{{ product.compare_at_price }}</span>
+                {% endif %}
+            </div>
+
+            {% if product.is_available_for_purchase %}
+                <div class="product-card__btn-pair">
+                    <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-loading-form>
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn--outline btn--sm" data-loading-label="Adding...">
+                            Add to Cart
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'cart:buy_now' product.id %}" data-loading-form>
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn--primary btn--sm" data-loading-label="Opening...">
+                            Buy Now
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <button type="button" class="btn btn--outline btn--sm" disabled aria-disabled="true">
+                    Out of Stock
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</article>

@@ -1,0 +1,121 @@
+{% load static %}
+{% if site_settings and site_settings.announcement_text %}
+<div class="announcement-bar" role="region" aria-label="Store announcements">
+    <div class="container announcement-bar__inner">
+        {% if site_settings.announcement_url %}
+            <a href="{{ site_settings.announcement_url }}" class="announcement-bar__link">
+                {{ site_settings.announcement_text }}
+            </a>
+        {% else %}
+            <span>{{ site_settings.announcement_text }}</span>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<header class="site-header" data-sticky-header>
+    <div class="container site-header__inner">
+        <a href="{% url 'core:home' %}" class="brand-logo" aria-label="{{ site_settings.site_name|default:'Copper Craft' }} Home">
+            <img
+                src="{% static 'images/copper-craft-logo.png' %}?v=20261210"
+                alt="{{ site_settings.site_name|default:'Copper Craft' }}"
+                class="brand-logo__img"
+                onerror="this.onerror=null;this.src='{% static 'images/copper-craft-logo.jpg' %}';"
+            >
+        </a>
+
+        <button
+            type="button"
+            class="nav-toggle"
+            aria-expanded="false"
+            aria-controls="primary-navigation"
+            data-nav-toggle
+        >
+            <span class="nav-toggle__bars" aria-hidden="true"></span>
+            <span>Menu</span>
+        </button>
+
+        <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+            <ul class="nav-list">
+                <li>
+                    <a href="{% url 'products:product_list' %}" class="nav-link">Shop</a>
+                </li>
+
+                <li class="nav-dropdown" data-dropdown>
+                    <button
+                        type="button"
+                        class="nav-link nav-dropdown__trigger"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        data-dropdown-trigger
+                    >
+                        <span>Categories</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div class="nav-dropdown__menu" data-dropdown-menu>
+                        <a href="{% url 'products:product_list' %}" class="nav-dropdown__item nav-dropdown__item--all">
+                            All Collections
+                        </a>
+                        {% for category in nav_categories %}
+                            <a href="{{ category.get_absolute_url }}" class="nav-dropdown__item">
+                                {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </li>
+
+                <li>
+                    <a href="{% url 'core:about' %}" class="nav-link">About</a>
+                </li>
+                <li>
+                    <a href="{% url 'core:contact' %}" class="nav-link">Contact</a>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'dashboard:index' %}" class="nav-action-link">Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'orders:order_list' %}" class="nav-action-link">Orders</a>
+                    <a href="{% url 'accounts:profile' %}" class="nav-action-link">Account</a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--ghost btn--sm">Sign Out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-action-link">Login</a>
+                {% endif %}
+
+                <a
+                    href="{% url 'products:wishlist' %}"
+                    class="icon-pill"
+                    aria-label="Wishlist ({{ wishlist_count }} items)"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M12 21s-7-4.35-9.33-8.55C.77 9.04 2.47 4.75 6.38 4.1A5.2 5.2 0 0 1 12 6.86 5.2 5.2 0 0 1 17.62 4.1c3.91.65 5.61 4.94 3.71 8.35C19 16.65 12 21 12 21Z"/>
+                    </svg>
+                    <span class="icon-pill__label">Wishlist</span>
+                    <span class="icon-pill__badge" data-wishlist-count>{{ wishlist_count }}</span>
+                </a>
+
+                <a
+                    href="{% url 'cart:cart_detail' %}"
+                    class="icon-pill icon-pill--accent"
+                    aria-label="Shopping cart ({{ cart_item_count }} items)"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M6 7h15l-1.5 9h-12z"/>
+                        <path d="M6 7L5 3H2"/>
+                        <circle cx="9.5" cy="20" r="1.3"/>
+                        <circle cx="17.5" cy="20" r="1.3"/>
+                    </svg>
+                    <span class="icon-pill__label">Cart</span>
+                    <span class="icon-pill__badge">{{ cart_item_count }}</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+</header>

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Products — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Catalog Operations</span>
+                <h1 class="section-title">Product Management</h1>
+            </div>
+            <span class="text-muted">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <form method="get" class="card mb-md">
+            <div class="card__body filter-bar__grid">
+                <div>
+                    <label for="{{ filter_form.q.id_for_label }}" class="form-label">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.category.id_for_label }}" class="form-label">Category</label>
+                    {{ filter_form.category }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.status.id_for_label }}" class="form-label">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.sort.id_for_label }}" class="form-label">Sort</label>
+                    {{ filter_form.sort }}
+                </div>
+                <div class="filter-bar__checks">
+                    <label class="check-label">
+                        {{ filter_form.low_stock }}
+                        <span>Low stock only</span>
+                    </label>
+                </div>
+                <div class="filter-bar__actions">
+                    <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+                    <a href="{% url 'dashboard:product_list' %}" class="btn btn--outline btn--sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <form method="post" action="{% url 'dashboard:product_bulk_action' %}">
+            {% csrf_token %}
+            <div class="bulk-bar mb-md">
+                <select name="bulk_action" class="form-control bulk-bar__select" aria-label="Bulk action">
+                    <option value="">-- Choose Bulk Action --</option>
+                    <option value="publish">Publish Selected</option>
+                    <option value="unpublish">Move Selected to Draft</option>
+                    <option value="archive">Archive Selected</option>
+                    <option value="feature">Mark as Featured</option>
+                    <option value="unfeature">Remove Featured Flag</option>
+                </select>
+                <button type="submit" class="btn btn--outline btn--sm">Review Bulk Action</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" aria-label="Select all products" data-select-all></th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Flags</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="product_ids" value="{{ product.id }}" aria-label="Select {{ product.name }}">
+                                </td>
+                                <td>
+                                    <strong>{{ product.name }}</strong>
+                                    <div class="text-muted">{{ product.sku }}</div>
+                                </td>
+                                <td>{{ product.category.name }}</td>
+                                <td>
+                                    {{ site_settings.currency_symbol|default:"$" }}{{ product.price }}
+                                    {% if product.is_on_sale %}
+                                        <div class="price-compare">{{ site_settings.currency_symbol|default:"$" }}{{ product.regular_price }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ product.available_stock }}
+                                    {% if product.stock and product.stock.is_low_stock %}
+                                        <span class="badge badge--warning">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.status == 'active' and product.is_active %}
+                                        <span class="badge badge--success">Published</span>
+                                    {% elif product.status == 'draft' %}
+                                        <span class="badge badge--warning">Draft</span>
+                                    {% else %}
+                                        <span class="badge">{{ product.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.is_featured %}<span class="badge">Featured</span>{% endif %}
+                                    {% if product.is_best_seller %}<span class="badge">Best Seller</span>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="hero__actions">
+                                        <a href="{% url 'dashboard:product_edit' product.id %}" class="btn btn--outline btn--sm">Edit</a>
+                                        <a href="{% url 'dashboard:product_preview' product.id %}" class="btn btn--outline btn--sm">Preview</a>
+                                        <a href="{% url 'dashboard:product_delete' product.id %}" class="btn btn--ghost btn--sm">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8">No products found matching your criteria.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Dashboard products pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn--outline btn--sm">&larr; Previous</a>
+                {% endif %}
+                <span class="pagination__info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn--outline btn--sm">Next &rarr;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

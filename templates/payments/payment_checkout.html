@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Payment — {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Step 2 of 2 • Official Razorpay Checkout</span>
+                <h1 class="section-title">Complete Payment</h1>
+                <p class="text-muted">Order {{ order.order_number }}</p>
+
+                <dl class="summary-lines mt-md mb-md">
+                    <div class="summary-line">
+                        <dt>Order Total</dt>
+                        <dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</dd>
+                    </div>
+                    {% if payment %}
+                        <div class="summary-line">
+                            <dt>Gateway Order ID</dt>
+                            <dd>{{ payment.provider_order_id }}</dd>
+                        </div>
+                        <div class="summary-line">
+                            <dt>Payment Currency</dt>
+                            <dd>{{ payment.currency }}</dd>
+                        </div>
+                    {% endif %}
+                </dl>
+
+                {% if gateway_ready %}
+                    <button
+                        type="button"
+                        id="rzp-pay-button"
+                        class="btn btn--primary btn--full btn--lg"
+                    >
+                        Pay Securely with Razorpay
+                    </button>
+
+                    <form id="rzp-callback-form" method="post" action="{% url 'payments:razorpay_callback' order.order_number %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+                        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+                        <input type="hidden" name="razorpay_signature" id="rzp_signature">
+                    </form>
+
+                    <form id="rzp-cancel-form" method="post" action="{% url 'payments:razorpay_cancel' order.order_number %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="razorpay_order_id" value="{{ payment.provider_order_id }}">
+                        <input type="hidden" name="status" id="rzp_fail_status" value="cancelled">
+                        <input type="hidden" name="reason" id="rzp_fail_reason" value="">
+                    </form>
+                {% else %}
+                    <div class="alert alert--warning">
+                        <div>
+                            Razorpay API credentials are not configured in environment variables yet.
+                            {% if gateway_error %}({{ gateway_error }}){% endif %}
+                            Live and sandbox payments require a merchant account with <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code>.
+                        </div>
+                    </div>
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn--outline mt-md">
+                        View Order Summary
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if gateway_ready %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    (function () {
+        const payBtn = document.getElementById("rzp-pay-button");
+        if (!payBtn || typeof Razorpay === "undefined") return;
+
+        const options = {
+            key: "{{ razorpay_key_id|escapejs }}",
+            amount: "{{ amount_subunits }}",
+            currency: "{{ payment.currency|escapejs }}",
+            name: "{{ site_settings.site_name|default:'Copper Craft'|escapejs }}",
+            description: "Order {{ order.order_number|escapejs }}",
+            order_id: "{{ payment.provider_order_id|escapejs }}",
+            prefill: {
+                name: "{{ order.shipping_full_name|escapejs }}",
+                email: "{{ order.email|escapejs }}",
+                contact: "{{ order.shipping_phone|escapejs }}"
+            },
+            handler: function (response) {
+                document.getElementById("rzp_order_id").value = response.razorpay_order_id;
+                document.getElementById("rzp_payment_id").value = response.razorpay_payment_id;
+                document.getElementById("rzp_signature").value = response.razorpay_signature;
+                document.getElementById("rzp-callback-form").submit();
+            },
+            modal: {
+                ondismiss: function () {
+                    document.getElementById("rzp_fail_status").value = "cancelled";
+                    document.getElementById("rzp_fail_reason").value = "Customer closed payment checkout.";
+                    document.getElementById("rzp-cancel-form").submit();
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on("payment.failed", function (resp) {
+            document.getElementById("rzp_fail_status").value = "failed";
+            document.getElementById("rzp_fail_reason").value =
+                (resp.error && resp.error.description) ? resp.error.description : "Payment failed at gateway.";
+            document.getElementById("rzp-cancel-form").submit();
+        });
+
+        payBtn.addEventListener("click", function () {
+            payBtn.classList.add("is-loading");
+            rzp.open();
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

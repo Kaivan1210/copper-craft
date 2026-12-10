@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403){% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container error-page">
+        <span class="eyebrow">Error 403</span>
+        <h1>Access restricted</h1>
+        <p>You do not have permission to view this page or perform this action.</p>
+        <a href="{% url 'core:home' %}" class="btn btn--primary">Return Home</a>
+    </div>
+</section>
+{% endblock %}

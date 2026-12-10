@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if active_category %}{{ active_category.name }}{% else %}Catalog{% endif %} — {{ site_settings.site_name|default:"Storefront" }}
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Collection</span>
+                <h1 class="section-title">
+                    {% if active_category %}{{ active_category.name }}{% else %}All Copperware{% endif %}
+                </h1>
+                {% if active_category and active_category.description %}
+                    <p class="text-muted">{{ active_category.description }}</p>
+                {% endif %}
+            </div>
+            <span class="text-muted">
+                Showing {{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }}
+            </span>
+        </div>
+
+        <div class="catalog-toolbar">
+            <div class="category-pills" aria-label="Categories">
+                <a
+                    href="{% url 'products:product_list' %}"
+                    class="pill {% if not active_category %}pill--active{% endif %}"
+                >
+                    All
+                </a>
+                {% for cat in categories %}
+                    <a
+                        href="{{ cat.get_absolute_url }}"
+                        class="pill {% if active_category == cat %}pill--active{% endif %}"
+                    >
+                        {{ cat.name }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            {% if tags %}
+                <div class="category-pills" aria-label="Tags">
+                    {% for tag in tags %}
+                        <a
+                            href="?tag={{ tag.slug }}"
+                            class="pill {% if active_tag == tag %}pill--active{% endif %}"
+                        >
+                            #{{ tag.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="get" class="filter-bar card mb-md">
+            <div class="card__body filter-bar__grid">
+                <div>
+                    <label for="{{ filter_form.q.id_for_label }}" class="form-label">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.min_price.id_for_label }}" class="form-label">Min Price</label>
+                    {{ filter_form.min_price }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.max_price.id_for_label }}" class="form-label">Max Price</label>
+                    {{ filter_form.max_price }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.sort.id_for_label }}" class="form-label">Sort By</label>
+                    {{ filter_form.sort }}
+                </div>
+                <div class="filter-bar__checks">
+                    <label class="check-label">
+                        {{ filter_form.in_stock }}
+                        <span>In stock only</span>
+                    </label>
+                    <label class="check-label">
+                        {{ filter_form.featured }}
+                        <span>Featured only</span>
+                    </label>
+                </div>
+                <div class="filter-bar__actions">
+                    {{ filter_form.tag }}
+                    <button type="submit" class="btn btn--primary btn--sm">Apply Filters</button>
+                    <a
+                        href="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'products:product_list' %}{% endif %}"
+                        class="btn btn--outline btn--sm"
+                    >
+                        Reset
+                    </a>
+                </div>
+            </div>
+            {% if filter_form.non_field_errors %}
+                <div class="card__body form-error">{{ filter_form.non_field_errors|join:", " }}</div>
+            {% endif %}
+        </form>
+
+        {% if products %}
+            <div class="grid grid--4" data-gsap-stagger>
+                {% for product in products %}
+                    {% include "includes/_product_card.html" with product=product %}
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination" aria-label="Catalog pagination">
+                    {% if page_obj.has_previous %}
+                        <a
+                            href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                            class="btn btn--outline btn--sm"
+                        >
+                            &larr; Previous
+                        </a>
+                    {% endif %}
+
+                    <span class="pagination__info">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a
+                            href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+                            class="btn btn--outline btn--sm"
+                        >
+                            Next &rarr;
+                        </a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <p>No products matched your current filters.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn--outline mt-md">Reset Filters</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

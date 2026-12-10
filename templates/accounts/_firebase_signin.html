@@ -1,0 +1,23 @@
+{% load static %}
+{% if firebase_config %}
+    <div class="auth-divider" role="separator">
+        <span>or continue with</span>
+    </div>
+
+    <button
+        type="button"
+        class="btn btn--outline btn--full btn--google"
+        data-firebase-google-btn
+        data-endpoint="{% url 'accounts:firebase_login' %}"
+        data-next="{{ next|default:'' }}"
+    >
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12Z"/>
+        </svg>
+        <span>Continue with Google</span>
+    </button>
+
+    <p class="form-error mt-sm" data-firebase-feedback role="alert" aria-live="polite"></p>
+    {{ firebase_config|json_script:"firebase-web-config" }}
+    <script type="module" src="{% static 'js/firebase-auth.js' %}?v=20261209c"></script>
+{% endif %}

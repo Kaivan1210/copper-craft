@@ -1,0 +1,12 @@
+<p>Hello {{ order.shipping_full_name }},</p>
+<p>There is an update for your order <strong>{{ order.order_number }}</strong>:</p>
+<p><strong>Order Status:</strong> {{ order.get_status_display }}</p>
+{% if shipment %}
+    <p>
+        <strong>Shipment Status:</strong> {{ shipment.get_status_display }}<br>
+        {% if shipment.carrier_name %}<strong>Carrier:</strong> {{ shipment.carrier_name }}<br>{% endif %}
+        {% if shipment.tracking_number %}<strong>Tracking Number:</strong> {{ shipment.tracking_number }}<br>{% endif %}
+        {% if shipment.tracking_url %}<a href="{{ shipment.tracking_url }}">Track Package</a>{% endif %}
+    </p>
+{% endif %}
+<p>Warm regards,<br>{{ site_name }} Team</p>

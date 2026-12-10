@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Bulk Action — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container auth-box">
+        <div class="card">
+            <div class="card__body">
+                <span class="eyebrow">Bulk Confirmation</span>
+                <h1 class="section-title">{{ action_label }}</h1>
+                <p class="text-muted">Review the {{ selected_products|length }} product(s) that will be updated:</p>
+
+                <ul class="stack-list mt-md mb-md">
+                    {% for prod in selected_products %}
+                        <li class="stack-list__item">
+                            <strong>{{ prod.name }}</strong> ({{ prod.sku }}) — {{ prod.get_status_display }}
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <form method="post" action="{% url 'dashboard:product_bulk_action' %}" class="hero__actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="bulk_action" value="{{ action }}">
+                    <input type="hidden" name="confirm" value="1">
+                    {% for prod in selected_products %}
+                        <input type="hidden" name="product_ids" value="{{ prod.id }}">
+                    {% endfor %}
+                    <button type="submit" class="btn btn--primary">Confirm Bulk Action</button>
+                    <a href="{% url 'dashboard:product_list' %}" class="btn btn--outline">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

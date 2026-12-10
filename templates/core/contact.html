@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Contact — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container two-col-grid">
+        <div>
+            <h1>Contact Us</h1>
+            <p class="lead">Send our team a message and we will respond promptly.</p>
+
+            <div class="card mt-md">
+                <div class="card__body">
+                    <p><strong>Contact Person:</strong> {{ site_settings.copyright_holder|default:"Kaivan Shah" }}</p>
+                    {% with email=site_settings.contact_email|default:"kaivancs2024@gmail.com" %}
+                        <p><strong>Email:</strong> <a href="mailto:{{ email }}">{{ email }}</a></p>
+                    {% endwith %}
+                    {% with phone=site_settings.contact_phone|default:"+91 76009 39493" %}
+                        <p><strong>Mobile / WhatsApp:</strong> <a href="tel:{{ phone }}">{{ phone }}</a></p>
+                    {% endwith %}
+                    <p><strong>Studio:</strong> {{ site_settings.business_address|default:"Ahmedabad" }}</p>
+                    {% if site_settings and site_settings.business_hours %}
+                        <p><strong>Hours:</strong> {{ site_settings.business_hours }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card__body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="form-error">{{ field.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn--primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

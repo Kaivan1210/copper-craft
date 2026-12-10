@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Too Many Requests (429){% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container error-page">
+        <span class="eyebrow">Rate Limit Reached (429)</span>
+        <h1>Please pause for a moment</h1>
+        <p>You have made too many requests in a short period. Please wait a few minutes before trying again.</p>
+        <a href="{% url 'core:home' %}" class="btn btn--primary">Return Home</a>
+    </div>
+</section>
+{% endblock %}

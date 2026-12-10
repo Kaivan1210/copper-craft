@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Categories — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Taxonomy</span>
+                <h1 class="section-title">Category Management</h1>
+            </div>
+            <a href="{% url 'dashboard:category_create' %}" class="btn btn--primary btn--sm">+ Add Category</a>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Slug</th>
+                        <th>Products</th>
+                        <th>Order</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                        <tr>
+                            <td><strong>{{ cat.name }}</strong></td>
+                            <td>{{ cat.slug }}</td>
+                            <td>{{ cat.product_count }}</td>
+                            <td>{{ cat.display_order }}</td>
+                            <td>
+                                {% if cat.is_active %}
+                                    <span class="badge badge--success">Active</span>
+                                {% else %}
+                                    <span class="badge">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="hero__actions">
+                                    <a href="{% url 'dashboard:category_edit' cat.id %}" class="btn btn--outline btn--sm">Edit</a>
+                                    <form method="post" action="{% url 'dashboard:category_toggle' cat.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--outline btn--sm">
+                                            {% if cat.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'dashboard:category_delete' cat.id %}" class="btn btn--ghost btn--sm">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">No categories found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Content Management — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Storefront CMS</span>
+                <h1 class="section-title">Content &amp; Merchandising</h1>
+            </div>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="grid grid--3 mb-md">
+            <div class="card">
+                <div class="card__body">
+                    <h2>Store Info &amp; Contact</h2>
+                    <p class="text-muted">Update brand name, announcement bar, contact email, phone, and address.</p>
+                    <a href="{% url 'dashboard:site_settings_edit' %}" class="btn btn--outline btn--sm">Edit Store Info</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card__body">
+                    <h2>About &amp; Craft Story</h2>
+                    <p class="text-muted">Edit the brand narrative and quote shown on the Homepage and About page.</p>
+                    <a href="{% url 'dashboard:brand_story_edit' %}" class="btn btn--outline btn--sm">Edit About Story</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card__body">
+                    <h2>Newsletter Subscribers</h2>
+                    <p class="text-muted">{{ subscriber_count }} active subscriber(s) on your dispatch list.</p>
+                    <a href="{% url 'dashboard:newsletter_list' %}" class="btn btn--outline btn--sm">Manage Subscribers</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col-grid">
+            <div class="card">
+                <div class="card__body">
+                    <div class="section-header">
+                        <h2>Homepage Promotional Banners</h2>
+                        <a href="{% url 'dashboard:promo_banner_create' %}" class="btn btn--primary btn--sm">+ Add Banner</a>
+                    </div>
+                    <ul class="stack-list">
+                        {% for banner in banners %}
+                            <li class="stack-list__item product-card__meta">
+                                <span>
+                                    <strong>{{ banner.title }}</strong>
+                                    {% if banner.promo_code %}<span class="badge">{{ banner.promo_code }}</span>{% endif %}
+                                </span>
+                                <div class="hero__actions">
+                                    <a href="{% url 'dashboard:promo_banner_edit' banner.id %}" class="btn btn--outline btn--sm">Edit</a>
+                                    <form method="post" action="{% url 'dashboard:promo_banner_toggle' banner.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--ghost btn--sm">
+                                            {% if banner.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted">No promotional banners configured yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <div class="section-header">
+                        <h2>Featured &amp; Best-Seller Selections</h2>
+                        <a href="{% url 'dashboard:category_list' %}" class="section-link">Category Images &rarr;</a>
+                    </div>
+                    <ul class="stack-list">
+                        {% for prod in active_products|slice:":10" %}
+                            <li class="stack-list__item product-card__meta">
+                                <span>{{ prod.name }}</span>
+                                <div class="hero__actions">
+                                    <form method="post" action="{% url 'dashboard:toggle_featured_product' prod.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="flag" value="is_featured">
+                                        <button type="submit" class="btn btn--sm {% if prod.is_featured %}btn--primary{% else %}btn--outline{% endif %}">
+                                            Featured
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'dashboard:toggle_featured_product' prod.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="flag" value="is_best_seller">
+                                        <button type="submit" class="btn btn--sm {% if prod.is_best_seller %}btn--primary{% else %}btn--outline{% endif %}">
+                                            Best Seller
+                                        </button>
+                                    </form>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted">No active products available to feature.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

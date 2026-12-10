@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if site_settings %}{{ site_settings.site_name }} — {{ site_settings.tagline }}{% else %}Home{% endif %}
+{% endblock %}
+
+{% block content %}
+{# 3. Luxury Seamless Copper Pot Hero Banner #}
+<section class="hero hero--luxury" data-gsap-hero>
+    <div class="container">
+        <div
+            class="hero-luxury"
+            data-hero-slider
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Copper Craft Featured Hero Showcase"
+        >
+            {# Subtle Gold Curve Accents matching Reference #}
+            <svg class="hero-luxury__curve hero-luxury__curve--tl" viewBox="0 0 220 140" fill="none" aria-hidden="true">
+                <path d="M0 135C18 45 85 12 215 2" stroke="url(#heroGoldTL)" stroke-width="1.6"/>
+                <defs>
+                    <linearGradient id="heroGoldTL" x1="0" y1="135" x2="215" y2="2" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f2c48d" stop-opacity="0.75"/>
+                        <stop offset="100%" stop-color="#f2c48d" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <svg class="hero-luxury__curve hero-luxury__curve--br" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+                <path d="M12 118C95 112 168 72 218 4" stroke="url(#heroGoldBR)" stroke-width="1.6"/>
+                <defs>
+                    <linearGradient id="heroGoldBR" x1="12" y1="118" x2="218" y2="4" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f2c48d" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#f2c48d" stop-opacity="0.7"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+
+            {# Feathered Right-Side Kitchen & Copper Pot Photography Slides #}
+            <div class="hero-luxury__backdrop">
+                <div class="hero-luxury__bg-slide is-active" data-hero-slide>
+                    <img
+                        src="{% if hero_banner and hero_banner.image %}{{ hero_banner.image.url }}{% else %}{% static 'images/hero-pot-4.jpg' %}{% endif %}"
+                        alt="Tall Hand-Hammered Pure Copper Water Dispenser on Stand"
+                        class="hero-luxury__bg-img"
+                    >
+                </div>
+                <div class="hero-luxury__bg-slide" data-hero-slide>
+                    <img
+                        src="{% static 'images/hero-pot-3.jpg' %}"
+                        alt="Antique Floral Embossed Heritage Copper Water Pot"
+                        class="hero-luxury__bg-img"
+                    >
+                </div>
+                <div class="hero-luxury__bg-slide" data-hero-slide>
+                    <img
+                        src="{% static 'images/hero-pot-4.jpg' %}"
+                        alt="Tall Hand-Hammered Copper Water Dispenser on Brass Stand"
+                        class="hero-luxury__bg-img"
+                    >
+                </div>
+                <div class="hero-luxury__bg-slide" data-hero-slide>
+                    <img
+                        src="{% static 'images/hero-pots-collection.jpg' %}"
+                        alt="Five Signature Pure Copper Water Pots Lineup"
+                        class="hero-luxury__bg-img hero-luxury__bg-img--wide"
+                    >
+                </div>
+                <div class="hero-luxury__bg-slide" data-hero-slide>
+                    <img
+                        src="{% static 'images/hero-pot-1.jpg' %}"
+                        alt="Royal Hammered Rose Copper Matka Water Pot"
+                        class="hero-luxury__bg-img"
+                    >
+                </div>
+                <div class="hero-luxury__bg-slide" data-hero-slide>
+                    <img
+                        src="{% static 'images/hero-pot-2.jpg' %}"
+                        alt="Matte Noir and Hammered Copper Dual-Tone Dispenser"
+                        class="hero-luxury__bg-img"
+                    >
+                </div>
+            </div>
+
+            {# Left Editorial Content Overlay #}
+            <div class="hero-luxury__content">
+                <span class="hero-luxury__pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75"/>
+                    </svg>
+                    <span>100% Pure Copper</span>
+                </span>
+
+                <h1 class="hero-luxury__title">
+                    Drink Pure
+                    <span class="hero-luxury__spark" aria-hidden="true">&#10022;</span>
+                    <span class="hero-luxury__title-accent">Live Healthy</span>
+                </h1>
+
+                <div class="hero-luxury__divider" aria-hidden="true">
+                    <span class="hero-luxury__line"></span>
+                    <span class="hero-luxury__diamond">&#9830;</span>
+                    <svg width="12" height="15" viewBox="0 0 24 28" fill="currentColor">
+                        <path d="M12 2C12 2 4 11.2 4 17.5C4 21.9 7.6 25.5 12 25.5C16.4 25.5 20 21.9 20 17.5C20 11.2 12 2 12 2Z"/>
+                    </svg>
+                    <span class="hero-luxury__diamond">&#9830;</span>
+                    <span class="hero-luxury__line"></span>
+                </div>
+
+                <p class="hero-luxury__subtitle">
+                    Premium Copper Water Pots for a Healthier &amp; Happier Life
+                </p>
+
+                <ul class="hero-luxury__benefits" aria-label="Benefits of pure copper vessels">
+                    <li class="hero-luxury__benefit">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            <path d="M7 12h2l1.5-2.5 2 5 1.5-2.5h3"/>
+                        </svg>
+                        <span>Boosts<br>Immunity</span>
+                    </li>
+                    <li class="hero-luxury__benefit">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            <path d="M10.5 15.5c.8.8 2.2.8 3 0"/>
+                        </svg>
+                        <span>Balances<br>pH Level</span>
+                    </li>
+                    <li class="hero-luxury__benefit">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                        <span>Long Lasting<br>Durability</span>
+                    </li>
+                    <li class="hero-luxury__benefit">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M6 3h12l4 6-10 13L2 9z"/>
+                            <path d="M2 9h20"/>
+                            <path d="M12 22 8.5 9 11 3"/>
+                            <path d="M12 22 15.5 9 13 3"/>
+                        </svg>
+                        <span>Timeless<br>Design</span>
+                    </li>
+                </ul>
+
+                <div class="hero-luxury__cta-row">
+                    <a href="{% url 'products:product_list' %}" class="btn hero-luxury__cta">
+                        <span>Explore Our Collection</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="hero-luxury__trust" aria-label="Store assurances">
+                    <div class="hero-luxury__trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <path d="M10 17h4V5H2v12h3"/>
+                            <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/>
+                            <circle cx="7.5" cy="17.5" r="2.5"/>
+                            <circle cx="17.5" cy="17.5" r="2.5"/>
+                        </svg>
+                        <div>
+                            <strong>Free Shipping</strong>
+                            <span>Above {{ site_settings.currency_symbol|default:"₹" }}1,999 • India</span>
+                        </div>
+                    </div>
+                    <div class="hero-luxury__trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                        <div>
+                            <strong>Secure Payment</strong>
+                            <span>100% Safe UPI &amp; Cards</span>
+                        </div>
+                    </div>
+                    <div class="hero-luxury__trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                        </svg>
+                        <div>
+                            <strong>Dedicated Support</strong>
+                            <span>Always Here</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Subtle Slider Controls #}
+            <div class="hero-luxury__nav">
+                <button type="button" class="hero-luxury__arrow" data-hero-prev aria-label="Previous copper pot view">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <div class="hero-luxury__dots" role="tablist" aria-label="Copper pot showcase views">
+                    <button type="button" class="hero-luxury__dot is-active" data-hero-dot="0" aria-label="Theme 1: Cream & Copper"></button>
+                    <button type="button" class="hero-luxury__dot" data-hero-dot="1" aria-label="Theme 2: Black & Gold"></button>
+                    <button type="button" class="hero-luxury__dot" data-hero-dot="2" aria-label="Theme 3: Forest Green"></button>
+                    <button type="button" class="hero-luxury__dot" data-hero-dot="3" aria-label="Theme 4: Ocean Blue"></button>
+                    <button type="button" class="hero-luxury__dot" data-hero-dot="4" aria-label="Theme 5: Golden Sunset"></button>
+                    <button type="button" class="hero-luxury__dot" data-hero-dot="5" aria-label="Theme 6: Royal Purple"></button>
+                </div>
+                <button type="button" class="hero-luxury__arrow" data-hero-next aria-label="Next copper pot view">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# 4. Shop-by-Category Section #}
+{% if featured_categories %}
+<section class="section categories-showcase" aria-labelledby="categories-heading" data-reveal-section>
+    <div class="container">
+        <div class="categories-showcase__header">
+            <div class="categories-showcase__ornament" aria-hidden="true">
+                <span class="categories-showcase__line"></span>
+                <svg width="34" height="22" viewBox="0 0 40 26" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 3C16.5 8 16.5 15 20 21C23.5 15 23.5 8 20 3Z"/>
+                    <path d="M20 21C13 18 9 13 9 7C14 8 18 13 20 21Z"/>
+                    <path d="M20 21C27 18 31 13 31 7C26 8 22 13 20 21Z"/>
+                    <path d="M20 21C11 21 5 18 3 13C8 13 14 16 20 21Z"/>
+                    <path d="M20 21C29 21 35 18 37 13C32 13 26 16 20 21Z"/>
+                </svg>
+                <span class="categories-showcase__line"></span>
+            </div>
+            <h2 id="categories-heading" class="section-title">Our Categories</h2>
+            <p class="categories-showcase__sub">Choose from our premium pure copper collection</p>
+        </div>
+
+        <div class="category-grid" data-gsap-stagger>
+            {% for category in featured_categories %}
+                <a href="{{ category.get_absolute_url }}" class="card category-card category-card--luxury">
+                    <div class="category-card__media">
+                        <span class="category-card__crest" aria-hidden="true">
+                            <span>C</span>
+                        </span>
+                        {% if category.image %}
+                            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="card__img category-card__img" loading="lazy">
+                        {% else %}
+                            <img
+                                src="{% static 'images/cat-' %}{{ category.slug }}.jpg"
+                                alt="{{ category.name }}"
+                                class="card__img category-card__img"
+                                loading="lazy"
+                                onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+                            >
+                            <div class="category-card__art" aria-hidden="true" style="display:none;">
+                                <span class="category-card__monogram">{{ category.name|slice:":1" }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card__body category-card__body">
+                        <h3 class="card__title">{{ category.name }}</h3>
+                        {% if category.description %}
+                            <p class="card__text">{{ category.description|truncatewords:16 }}</p>
+                        {% endif %}
+                        <span class="category-card__cta">Explore &rarr;</span>
+                        <svg class="category-card__lotus" width="54" height="36" viewBox="0 0 40 26" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                            <path d="M20 3C16.5 8 16.5 15 20 21C23.5 15 23.5 8 20 3Z"/>
+                            <path d="M20 21C13 18 9 13 9 7C14 8 18 13 20 21Z"/>
+                            <path d="M20 21C27 18 31 13 31 7C26 8 22 13 20 21Z"/>
+                            <path d="M20 21C11 21 5 18 3 13C8 13 14 16 20 21Z"/>
+                            <path d="M20 21C29 21 35 18 37 13C32 13 26 16 20 21Z"/>
+                        </svg>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# 5A. Best Sellers Loaded from Database #}
+<section class="section section--tinted" aria-labelledby="bestsellers-heading" data-reveal-section>
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Collector Favorites</span>
+                <h2 id="bestsellers-heading" class="section-title">Best Sellers</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="section-link">Shop All &rarr;</a>
+        </div>
+
+        {% if best_sellers %}
+            <div class="grid grid--4" data-gsap-stagger>
+                {% for product in best_sellers %}
+                    {% include "includes/_product_card.html" with product=product %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No active products are currently published.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{# 5B. Featured Products Loaded from Database #}
+{% if featured_products %}
+<section class="section" aria-labelledby="featured-heading" data-reveal-section>
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Atelier Selection</span>
+                <h2 id="featured-heading" class="section-title">Featured Copperware</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="section-link">Browse Full Catalog &rarr;</a>
+        </div>
+
+        <div class="grid grid--4" data-gsap-stagger>
+            {% for product in featured_products %}
+                {% include "includes/_product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# 6. Brand Story & Craftsmanship Section #}
+{% if brand_story or value_propositions %}
+<section class="section section--deep" aria-labelledby="story-heading" data-reveal-section>
+    <div class="container">
+        {% if brand_story %}
+            <div class="story-grid">
+                <div class="story-grid__content">
+                    {% if brand_story.eyebrow %}
+                        <span class="eyebrow eyebrow--light">{{ brand_story.eyebrow }}</span>
+                    {% endif %}
+                    <h2 id="story-heading" class="section-title section-title--light">{{ brand_story.headline }}</h2>
+                    <p class="story-grid__narrative">{{ brand_story.narrative }}</p>
+                    {% if brand_story.craftsmanship_quote %}
+                        <blockquote class="story-quote">
+                            &ldquo;{{ brand_story.craftsmanship_quote }}&rdquo;
+                        </blockquote>
+                    {% endif %}
+                    {% if brand_story.cta_label %}
+                        <a href="{{ brand_story.get_cta_href }}" class="btn btn--outline-light mt-md">
+                            {{ brand_story.cta_label }}
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="story-grid__media">
+                    {% if brand_story.image %}
+                        <img src="{{ brand_story.image.url }}" alt="{{ brand_story.headline }}" class="story-image" loading="lazy">
+                    {% else %}
+                        <img
+                            src="{% static 'images/brand-story-craft.jpg' %}"
+                            alt="{{ brand_story.headline }}"
+                            class="story-image"
+                            loading="lazy"
+                        >
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if value_propositions %}
+            <div class="grid grid--4 mt-lg" data-gsap-stagger>
+                {% for prop in value_propositions %}
+                    <div class="craft-pillar">
+                        {% if prop.badge_label %}
+                            <span class="craft-pillar__num">{{ prop.badge_label }}</span>
+                        {% endif %}
+                        <h3 class="craft-pillar__title">{{ prop.title }}</h3>
+                        <p class="craft-pillar__text">{{ prop.description }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{# 7. Copper Product Care & Material Information #}
+{% if care_items %}
+<section class="section" aria-labelledby="care-heading" data-reveal-section>
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Material &amp; Stewardship</span>
+                <h2 id="care-heading" class="section-title">Copper Material &amp; Care Guide</h2>
+            </div>
+            <a href="{% url 'core:about' %}" class="section-link">View Material Details &rarr;</a>
+        </div>
+
+        <div class="grid grid--4" data-gsap-stagger>
+            {% for item in care_items %}
+                <article class="card care-card">
+                    <div class="card__body">
+                        {% if item.step_label %}
+                            <span class="prop-card__num">{{ item.step_label }}</span>
+                        {% endif %}
+                        <h3 class="card__title">{{ item.title }}</h3>
+                        <p class="card__text">{{ item.description }}</p>
+                        {% if item.material_note %}
+                            <span class="badge">{{ item.material_note }}</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# 8. Customer Reviews & Testimonials Loaded from Approved Reviews #}
+{% if approved_reviews %}
+<section class="section section--tinted" aria-labelledby="reviews-heading" data-reveal-section>
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Verified Impressions</span>
+                <h2 id="reviews-heading" class="section-title">Customer Testimonials</h2>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="section-link">Explore Reviewed Pieces &rarr;</a>
+        </div>
+
+        <div class="grid grid--3" data-gsap-stagger>
+            {% for review in approved_reviews %}
+                <article class="card review-card">
+                    <div class="card__body">
+                        <div class="review-card__top">
+                            <span class="review-stars" aria-label="Rated {{ review.rating }} out of 5">
+                                {{ review.rating }} / 5 &#9733;
+                            </span>
+                            {% if review.is_verified_purchase %}
+                                <span class="badge">Verified Purchase</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="card__title">{{ review.title }}</h3>
+                        <p class="card__text">&ldquo;{{ review.comment }}&rdquo;</p>
+                        <div class="review-card__footer">
+                            <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+                            <a href="{{ review.product.get_absolute_url }}">{{ review.product.name }}</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# 9. Promotional Banner Managed by Admin #}
+{% if promo_banner %}
+<section class="section promo-section" aria-labelledby="promo-heading" data-reveal-section>
+    <div class="container">
+        <div class="promo-banner" {% if promo_banner.background_image %}style="background-image: linear-gradient(120deg, rgba(31, 22, 17, 0.88), rgba(74, 34, 18, 0.78)), url('{{ promo_banner.background_image.url }}');"{% endif %}>
+            <div class="promo-banner__content">
+                {% if promo_banner.eyebrow %}
+                    <span class="eyebrow eyebrow--light">{{ promo_banner.eyebrow }}</span>
+                {% endif %}
+                <h2 id="promo-heading" class="promo-banner__title">{{ promo_banner.title }}</h2>
+                {% if promo_banner.subtitle %}
+                    <p class="promo-banner__subtitle">{{ promo_banner.subtitle }}</p>
+                {% endif %}
+            </div>
+
+            <div class="promo-banner__actions">
+                {% if promo_banner.promo_code %}
+                    <div class="promo-code-box">
+                        <span class="promo-code-box__label">Code</span>
+                        <code class="promo-code-box__value">{{ promo_banner.promo_code }}</code>
+                    </div>
+                {% endif %}
+                {% if promo_banner.cta_label %}
+                    <a href="{{ promo_banner.get_cta_href }}" class="btn btn--primary btn--lg">
+                        {{ promo_banner.cta_label }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# 10. Newsletter Subscription #}
+<section class="section newsletter-section" aria-labelledby="newsletter-heading" data-reveal-section>
+    <div class="container">
+        <div class="newsletter-box">
+            <div class="newsletter-box__copy">
+                <span class="eyebrow">Atelier Dispatch</span>
+                <h2 id="newsletter-heading" class="section-title">Join Our Journal &amp; Collection Releases</h2>
+                <p class="text-muted">
+                    Receive seasonal workshop dispatches, small-batch announcements, and copper care notes.
+                </p>
+            </div>
+
+            <form
+                method="post"
+                action="{% url 'core:newsletter_subscribe' %}"
+                class="newsletter-form"
+                data-newsletter-form
+                data-loading-form
+            >
+                {% csrf_token %}
+                <div class="newsletter-form__row">
+                    {{ newsletter_form.email }}
+                    <button type="submit" class="btn btn--primary" data-loading-label="Subscribing...">
+                        Subscribe
+                    </button>
+                </div>
+                <p class="newsletter-form__feedback" data-newsletter-feedback aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

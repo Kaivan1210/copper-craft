@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Order Summary &amp; Tracking</span>
+                <h1 class="section-title">Order {{ order.order_number }}</h1>
+                <p class="text-muted">Placed on {{ order.created_at|date:"M d, Y H:i" }}</p>
+            </div>
+            <div class="hero__actions">
+                <span class="badge">{{ order.get_status_display }}</span>
+                <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn--outline btn--sm">Printable Invoice</a>
+                {% if order.status == 'pending' %}
+                    <a href="{% url 'payments:payment_checkout' order.order_number %}" class="btn btn--primary btn--sm">
+                        Complete Payment
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="two-col-grid mt-md">
+            <div>
+                <div class="card mb-md">
+                    <div class="card__body">
+                        <h2>Order Items</h2>
+                        <ul class="stack-list mt-sm">
+                            {% for item in order.items.all %}
+                                <li class="stack-list__item product-card__meta">
+                                    <span>
+                                        <strong>{{ item.product_name }}</strong>
+                                        <small class="text-muted">({{ item.product_sku }})</small>
+                                        &times; {{ item.quantity }}
+                                    </span>
+                                    <strong>{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</strong>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <dl class="summary-lines mt-md">
+                            <div class="summary-line"><dt>Subtotal</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.subtotal }}</dd></div>
+                            {% if order.discount_amount > 0 %}
+                                <div class="summary-line summary-line--discount">
+                                    <dt>Coupon ({{ order.coupon_code }})</dt>
+                                    <dd>-{{ site_settings.currency_symbol|default:"₹" }}{{ order.discount_amount }}</dd>
+                                </div>
+                            {% endif %}
+                            {% if order.tax_amount > 0 %}
+                                <div class="summary-line"><dt>Tax</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.tax_amount }}</dd></div>
+                            {% endif %}
+                            <div class="summary-line"><dt>Shipping</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.shipping_cost }}</dd></div>
+                            <div class="summary-line summary-line--total"><dt>Total</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h2>Order Status Timeline</h2>
+                        <ul class="timeline mt-sm">
+                            {% for entry in order.status_history.all %}
+                                <li class="timeline__item">
+                                    <div class="product-card__meta">
+                                        <strong>{{ entry.get_status_display }}</strong>
+                                        <small class="text-muted">{{ entry.created_at|date:"M d, Y H:i" }}</small>
+                                    </div>
+                                    {% if entry.note %}
+                                        <p class="text-muted mt-sm">{{ entry.note }}</p>
+                                    {% endif %}
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">No status updates logged yet.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card mb-md">
+                    <div class="card__body">
+                        <h2>Delivery Address</h2>
+                        <p>
+                            {{ order.shipping_full_name }} ({{ order.shipping_phone }})<br>
+                            {{ order.shipping_address_line1 }}<br>
+                            {% if order.shipping_address_line2 %}{{ order.shipping_address_line2 }}<br>{% endif %}
+                            {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}<br>
+                            {{ order.shipping_country }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card mb-md">
+                    <div class="card__body">
+                        <h2>Shipment &amp; Payment</h2>
+                        {% with upi_pay=order.upi_payments.first latest_payment=order.payments.first %}
+                            {% if upi_pay %}
+                                <p>
+                                    <strong>UPI Payment:</strong>
+                                    <span class="status-pill status-pill--{{ upi_pay.status }}">{{ upi_pay.get_status_display }}</span>
+                                    ({{ upi_pay.payment_reference }})
+                                </p>
+                                {% if upi_pay.utr_reference %}
+                                    <p><strong>UTR:</strong> <code>{{ upi_pay.utr_reference }}</code></p>
+                                {% endif %}
+                                {% if upi_pay.rejection_reason %}
+                                    <p class="form-error"><strong>Rejection Reason:</strong> {{ upi_pay.rejection_reason }}</p>
+                                {% endif %}
+                                {% if upi_pay.can_submit_confirmation %}
+                                    <a href="{% url 'payments:upi_payment' order.order_number %}" class="btn btn--primary btn--sm mb-md">
+                                        Open UPI QR &amp; Confirmation
+                                    </a>
+                                {% endif %}
+                            {% elif latest_payment %}
+                                <p>
+                                    <strong>Payment:</strong>
+                                    <span class="badge">{{ latest_payment.get_status_display }}</span>
+                                    ({{ latest_payment.transaction_reference }})
+                                </p>
+                            {% endif %}
+                        {% endwith %}
+
+                        {% if order.shipment %}
+                            <p><strong>Shipment Status:</strong> <span class="badge">{{ order.shipment.get_status_display }}</span></p>
+                            {% if order.shipment.carrier_name %}
+                                <p><strong>Carrier:</strong> {{ order.shipment.carrier_name }}</p>
+                            {% endif %}
+                            {% if order.shipment.tracking_number %}
+                                <p><strong>Tracking Number:</strong> {{ order.shipment.tracking_number }}</p>
+                            {% endif %}
+                            {% if order.shipment.tracking_url %}
+                                <a href="{{ order.shipment.tracking_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+                                    Track Package &rarr;
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if order.can_customer_cancel %}
+                    <div class="card">
+                        <div class="card__body">
+                            <h2>Need to Cancel?</h2>
+                            <p class="text-muted">Orders may be cancelled before packing and dispatch.</p>
+                            <form method="post" action="{% url 'orders:order_cancel' order.order_number %}" data-loading-form>
+                                {% csrf_token %}
+                                <input type="hidden" name="reason" value="Cancelled by customer via dashboard">
+                                <button type="submit" class="btn btn--outline btn--sm" data-loading-label="Cancelling...">
+                                    Cancel Order
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

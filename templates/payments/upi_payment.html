@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}UPI QR Payment — {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Order {{ order.order_number }} • Secure UPI Payment</span>
+                <h1 class="section-title">Complete Your UPI Payment</h1>
+                <p class="text-muted">
+                    Customer: <strong>{{ order.shipping_full_name }}</strong> •
+                    Payable Amount: <strong class="price">{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</strong>
+                </p>
+            </div>
+            <div class="hero__actions">
+                <span class="status-pill status-pill--{{ payment.status }}">
+                    <span class="status-pulse" aria-hidden="true"></span>
+                    {{ payment.get_status_display }}
+                </span>
+            </div>
+        </div>
+
+        {% if payment.status == 'payment_rejected' and payment.rejection_reason %}
+            <div class="alert alert--error mb-md" role="alert">
+                <div>
+                    <strong>Previous Submission Rejected:</strong> {{ payment.rejection_reason }}
+                    — Please verify your transaction details and submit again below.
+                </div>
+            </div>
+        {% elif payment.status == 'payment_verified' %}
+            <div class="alert alert--success mb-md">
+                <div>
+                    <strong>Payment Verified!</strong> Your order {{ order.order_number }} has been confirmed and is being prepared for dispatch.
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn--outline btn--sm" style="margin-left:0.5rem;">View Order &amp; Tracking</a>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="upi-grid">
+            {# Left Column: Admin-Uploaded QR Code, Merchant UPI ID, Instructions #}
+            <div class="card upi-qr-card">
+                <div class="card__body">
+                    <span class="eyebrow">Step 1 • Scan &amp; Pay</span>
+                    <h2>{% if payment_settings and payment_settings.merchant_name %}{{ payment_settings.merchant_name }}{% elif site_settings and site_settings.site_name %}{{ site_settings.site_name }}{% else %}Merchant UPI{% endif %}</h2>
+
+                    <div class="alert alert--info mt-sm mb-md">
+                        <div>
+                            Scan this QR code using Google Pay, PhonePe, Paytm or another supported UPI application to complete your payment.
+                        </div>
+                    </div>
+
+                    {% if payment_settings and payment_settings.enable_qr_payment and payment_settings.qr_code_image %}
+                        <div class="qr-frame">
+                            <img
+                                src="{{ payment_settings.qr_code_image.url }}"
+                                alt="UPI QR Code for {{ payment_settings.merchant_name }}"
+                                class="qr-frame__img"
+                                id="upi-qr-image"
+                            >
+                        </div>
+
+                        <div class="hero__actions mt-md" style="justify-content:center;">
+                            <button type="button" class="btn btn--outline btn--sm" data-qr-modal-open>
+                                Enlarge QR Code
+                            </button>
+                            <a
+                                href="{{ payment_settings.qr_code_image.url }}"
+                                download="copper-craft-upi-qr.png"
+                                class="btn btn--outline btn--sm"
+                            >
+                                Download QR
+                            </a>
+                            {% if upi_deep_link %}
+                                <a href="{{ upi_deep_link }}" class="btn btn--primary btn--sm">
+                                    Open UPI App
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state mt-md">
+                            <p>The store administrator has not uploaded a UPI QR code yet or QR payment is disabled.</p>
+                        </div>
+                    {% endif %}
+
+                    {% if payment_settings and payment_settings.upi_id %}
+                        <div class="upi-id-box mt-md">
+                            <div>
+                                <small class="text-muted">Merchant UPI ID</small>
+                                <div class="upi-id-box__value" id="merchant-upi-id">{{ payment_settings.upi_id }}</div>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn btn--outline btn--sm"
+                                data-copy-upi="{{ payment_settings.upi_id }}"
+                            >
+                                Copy UPI ID
+                            </button>
+                        </div>
+                        <p class="form-help mt-sm" data-copy-feedback aria-live="polite"></p>
+                    {% endif %}
+
+                    {% if payment_settings and payment_settings.payment_instructions %}
+                        <div class="card mt-md" style="background:var(--color-ivory);">
+                            <div class="card__body">
+                                <h3>Payment Instructions</h3>
+                                <p class="mb-0">{{ payment_settings.payment_instructions|linebreaksbr }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="card mt-md" style="background:var(--color-cream);">
+                        <div class="card__body">
+                            <h3>Order Summary ({{ order.order_number }})</h3>
+                            <ul class="stack-list mt-sm">
+                                {% for item in order.items.all %}
+                                    <li class="stack-list__item product-card__meta">
+                                        <span>{{ item.product_name }} ({{ item.product_sku }}) &times; {{ item.quantity }}</span>
+                                        <strong>{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</strong>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <div class="summary-line summary-line--total mt-sm">
+                                <span>Total Payable</span>
+                                <span>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Right Column: UTR & Screenshot Upload + WhatsApp Confirmation #}
+            <div>
+                <div class="card mb-md">
+                    <div class="card__body">
+                        <span class="eyebrow">Step 2 • Submit Payment Details</span>
+                        <h2>Enter UTR &amp; Optional Screenshot</h2>
+                        <p class="text-muted">
+                            After paying via your UPI app, enter your Transaction Reference / UTR and optionally attach a screenshot.
+                            We never ask for your UPI PIN or OTP.
+                        </p>
+
+                        {% if payment.can_submit_confirmation %}
+                            <form method="post" enctype="multipart/form-data" novalidate data-loading-form>
+                                {% csrf_token %}
+                                {% for field in form %}
+                                    <div class="form-group">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endfor %}
+
+                                <div class="screenshot-preview" data-screenshot-preview></div>
+
+                                <button type="submit" class="btn btn--primary btn--full mt-sm" data-loading-label="Submitting...">
+                                    Submit Payment Details
+                                </button>
+                            </form>
+                        {% else %}
+                            <p class="text-muted">
+                                Submitted UTR: <strong>{{ payment.utr_reference|default:"—" }}</strong>
+                            </p>
+                        {% endif %}
+
+                        {% if screenshots %}
+                            <div class="mt-md">
+                                <h3>Uploaded Screenshot(s)</h3>
+                                <div class="image-preview-grid">
+                                    {% for shot in screenshots %}
+                                        <a href="{% url 'payments:view_screenshot' shot.id %}" target="_blank" class="image-preview-card">
+                                            <img src="{% url 'payments:view_screenshot' shot.id %}" alt="Uploaded payment proof">
+                                            <div>View Proof #{{ forloop.counter }}</div>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if payment_settings and payment_settings.enable_whatsapp_confirmation and whatsapp_url %}
+                    <div class="card whatsapp-card">
+                        <div class="card__body">
+                            <span class="eyebrow">Step 3 • Instant Admin Confirmation</span>
+                            <h2>Send Confirmation on WhatsApp</h2>
+                            <p class="text-muted">
+                                Review the prefilled message below and send it to our official WhatsApp Business number so our team can verify your payment.
+                            </p>
+
+                            <pre
+                                class="whatsapp-preview"
+                                id="whatsapp-message-preview"
+                                data-wa-digits="{{ payment_settings.whatsapp_digits }}"
+                                data-wa-template="{{ whatsapp_message|escapejs }}"
+                            >{{ whatsapp_message }}</pre>
+
+                            <form
+                                method="post"
+                                action="{% url 'payments:upi_whatsapp' order.order_number %}"
+                                target="_blank"
+                                class="mt-md"
+                            >
+                                {% csrf_token %}
+                                <input type="hidden" name="utr_reference" value="{{ payment.utr_reference }}" data-wa-utr-hidden>
+                                <button type="submit" class="btn btn--whatsapp btn--full btn--lg">
+                                    PAYMENT DONE — SEND CONFIRMATION ON WHATSAPP
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if payment_settings and payment_settings.qr_code_image %}
+<div class="qr-modal" id="qr-enlarge-modal" hidden role="dialog" aria-modal="true" aria-label="Enlarged UPI QR Code">
+    <div class="qr-modal__backdrop" data-qr-modal-close></div>
+    <div class="qr-modal__content card">
+        <div class="card__body" style="text-align:center;">
+            <h2>{{ payment_settings.merchant_name }}</h2>
+            <p class="text-muted">UPI ID: {{ payment_settings.upi_id }} • Amount: {{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</p>
+            <img src="{{ payment_settings.qr_code_image.url }}" alt="Enlarged UPI QR Code" class="qr-modal__img">
+            <button type="button" class="btn btn--primary mt-md" data-qr-modal-close>Close</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

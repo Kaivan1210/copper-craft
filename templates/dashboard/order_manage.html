@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Order {{ order.order_number }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Fulfillment</span>
+                <h1 class="section-title">Order {{ order.order_number }}</h1>
+            </div>
+            <div class="hero__actions">
+                <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn--outline btn--sm">Printable Invoice</a>
+                <a href="{% url 'dashboard:order_list' %}" class="btn btn--outline btn--sm">All Orders</a>
+            </div>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="two-col-grid">
+            <div class="card">
+                <div class="card__body">
+                    <h2>Update Permitted Status &amp; Shipment Tracking</h2>
+                    <form method="post" novalidate data-loading-form>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn--primary" data-loading-label="Updating...">
+                            Save Order &amp; Shipment Update
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="card mb-md">
+                    <div class="card__body">
+                        <h2>Order Items &amp; Address</h2>
+                        <ul class="stack-list mt-sm mb-md">
+                            {% for item in order.items.all %}
+                                <li class="stack-list__item product-card__meta">
+                                    <span>{{ item.product_name }} ({{ item.product_sku }}) &times; {{ item.quantity }}</span>
+                                    <strong>{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</strong>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <p>
+                            <strong>Deliver To:</strong><br>
+                            {{ order.shipping_full_name }} ({{ order.shipping_phone }})<br>
+                            {{ order.shipping_address_line1 }}, {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h2>Status Audit History</h2>
+                        <ul class="timeline mt-sm">
+                            {% for entry in order.status_history.all %}
+                                <li class="timeline__item">
+                                    <div class="product-card__meta">
+                                        <strong>{{ entry.get_status_display }}</strong>
+                                        <small class="text-muted">{{ entry.created_at|date:"M d, Y H:i" }}</small>
+                                    </div>
+                                    <small class="text-muted">
+                                        By {{ entry.changed_by.username|default:"System" }}{% if entry.note %} — {{ entry.note }}{% endif %}
+                                    </small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Saved Pieces</span>
+                <h1 class="section-title">Your Wishlist</h1>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="btn btn--outline btn--sm">Continue Exploring</a>
+        </div>
+
+        {% if wishlist_items %}
+            <div class="grid grid--4" data-gsap-stagger>
+                {% for item in wishlist_items %}
+                    <article class="card product-card {% if not item.product.is_available_for_purchase %}product-card--oos{% endif %}">
+                        <div class="product-card__media-wrap">
+                            <a href="{{ item.product.get_absolute_url }}" class="product-card__media">
+                                {% if item.product.primary_image %}
+                                    <img
+                                        src="{{ item.product.primary_image.image.url }}"
+                                        alt="{{ item.product.primary_image.alt_text|default:item.product.name }}"
+                                        class="card__img product-card__img"
+                                    >
+                                {% else %}
+                                    <div class="product-card__fallback">
+                                        <span class="product-card__vessel-icon" aria-hidden="true"></span>
+                                        <span class="product-card__fallback-meta">{{ item.product.finish_type }}</span>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            {% if not item.product.is_available_for_purchase %}
+                                <span class="product-card__tag product-card__tag--oos">Out of Stock</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="card__body product-card__body">
+                            <span class="badge">{{ item.product.category.name }}</span>
+                            <h2 class="card__title">
+                                <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                            </h2>
+                            <p class="price">{{ site_settings.currency_symbol|default:"₹" }}{{ item.product.price }}</p>
+
+                            <div class="hero__actions mt-sm">
+                                {% if item.product.is_available_for_purchase %}
+                                    <form method="post" action="{% url 'products:move_wishlist_to_cart' item.product.id %}" data-loading-form>
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--primary btn--sm" data-loading-label="Moving...">
+                                            Move to Cart
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button type="button" class="btn btn--outline btn--sm" disabled aria-disabled="true">
+                                        Out of Stock
+                                    </button>
+                                {% endif %}
+
+                                <form method="post" action="{% url 'products:toggle_wishlist' item.product.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'products:wishlist' %}">
+                                    <button type="submit" class="btn btn--ghost btn--sm">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>You have not saved any pieces to your wishlist yet.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn--primary mt-md">Explore Collection</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+Hello {{ order.shipping_full_name }},
+
+There is an update for your order {{ order.order_number }}:
+Order Status: {{ order.get_status_display }}
+{% if shipment %}Shipment Status: {{ shipment.get_status_display }}
+{% if shipment.carrier_name %}Carrier: {{ shipment.carrier_name }}
+{% endif %}{% if shipment.tracking_number %}Tracking Number: {{ shipment.tracking_number }}
+{% endif %}{% if shipment.tracking_url %}Track Here: {{ shipment.tracking_url }}
+{% endif %}{% endif %}
+Warm regards,
+{{ site_name }} Team

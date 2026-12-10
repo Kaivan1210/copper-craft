@@ -1,0 +1,45 @@
+from django.urls import path
+
+from apps.dashboard import content_views, payment_views, report_views, views
+
+app_name = "dashboard"
+
+urlpatterns = [
+    path("", views.dashboard_index, name="index"),
+    path("analytics/", report_views.analytics_view, name="analytics"),
+    path("reports/", report_views.reports_view, name="reports"),
+    path("products/", views.product_list_view, name="product_list"),
+    path("products/add/", views.product_create_view, name="product_create"),
+    path("products/bulk/", views.product_bulk_action_view, name="product_bulk_action"),
+    path("products/<int:product_id>/edit/", views.product_edit_view, name="product_edit"),
+    path("products/<int:product_id>/preview/", views.product_preview_view, name="product_preview"),
+    path("products/<int:product_id>/delete/", views.product_delete_view, name="product_delete"),
+    path("products/<int:product_id>/<str:action>/", views.product_status_action_view, name="product_status_action"),
+    path("categories/", views.category_list_view, name="category_list"),
+    path("categories/add/", views.category_create_view, name="category_create"),
+    path("categories/<int:category_id>/edit/", views.category_edit_view, name="category_edit"),
+    path("categories/<int:category_id>/toggle/", views.category_toggle_view, name="category_toggle"),
+    path("categories/<int:category_id>/delete/", views.category_delete_view, name="category_delete"),
+    path("inventory/", views.inventory_list_view, name="inventory_list"),
+    path("inventory/export/", report_views.inventory_export_csv, name="inventory_export_csv"),
+    path("inventory/<int:product_id>/adjust/", views.stock_adjust_view, name="stock_adjust"),
+    path("coupons/", views.coupon_list_view, name="coupon_list"),
+    path("coupons/add/", views.coupon_create_view, name="coupon_create"),
+    path("coupons/<int:coupon_id>/edit/", views.coupon_edit_view, name="coupon_edit"),
+    path("coupons/<int:coupon_id>/toggle/", views.coupon_toggle_view, name="coupon_toggle"),
+    path("orders/", views.order_list_view, name="order_list"),
+    path("orders/<str:order_number>/", views.order_manage_view, name="order_manage"),
+    path("shipping/", views.shipping_settings_view, name="shipping_settings"),
+    path("payment-settings/", payment_views.payment_settings_view, name="payment_settings"),
+    path("verifications/", payment_views.payment_verification_list_view, name="payment_verification_list"),
+    path("verifications/<int:payment_id>/", payment_views.payment_verification_detail_view, name="payment_verification_detail"),
+    path("content/", content_views.content_hub_view, name="content_hub"),
+    path("content/featured/<int:product_id>/", content_views.toggle_featured_product_view, name="toggle_featured_product"),
+    path("content/banners/add/", content_views.promo_banner_create_view, name="promo_banner_create"),
+    path("content/banners/<int:banner_id>/edit/", content_views.promo_banner_edit_view, name="promo_banner_edit"),
+    path("content/banners/<int:banner_id>/toggle/", content_views.promo_banner_toggle_view, name="promo_banner_toggle"),
+    path("content/about/", content_views.brand_story_edit_view, name="brand_story_edit"),
+    path("content/settings/", content_views.site_settings_edit_view, name="site_settings_edit"),
+    path("content/newsletter/", content_views.newsletter_subscribers_view, name="newsletter_list"),
+    path("content/newsletter/<int:subscriber_id>/toggle/", content_views.newsletter_toggle_view, name="newsletter_toggle"),
+]

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Overview — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1>Inventory Stock Overview</h1>
+        <div class="table-wrap mt-md">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Product</th>
+                        <th>On Hand</th>
+                        <th>Reserved</th>
+                        <th>Available</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stock_items %}
+                        <tr>
+                            <td>{{ item.product.sku }}</td>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity_on_hand }}</td>
+                            <td>{{ item.reserved_quantity }}</td>
+                            <td>{{ item.available_quantity }}</td>
+                            <td>
+                                {% if item.is_low_stock %}
+                                    <span class="badge">Low Stock</span>
+                                {% else %}
+                                    <span class="badge">Healthy</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">No inventory records found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

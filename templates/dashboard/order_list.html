@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Orders &amp; Shipping — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Fulfillment</span>
+                <h1 class="section-title">Orders &amp; Shipments</h1>
+            </div>
+            <span class="text-muted">{{ page_obj.paginator.count }} order{{ page_obj.paginator.count|pluralize }}</span>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <form method="get" class="card mb-md">
+            <div class="card__body filter-bar__grid">
+                <div>
+                    <label for="{{ filter_form.q.id_for_label }}" class="form-label">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.status.id_for_label }}" class="form-label">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.date_from.id_for_label }}" class="form-label">From Date</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div>
+                    <label for="{{ filter_form.date_to.id_for_label }}" class="form-label">To Date</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="filter-bar__actions">
+                    <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+                    <a href="{% url 'dashboard:order_list' %}" class="btn btn--outline btn--sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Order Status</th>
+                        <th>Shipment</th>
+                        <th>Tracking #</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>{{ order.shipping_full_name }}<div class="text-muted">{{ order.email }}</div></td>
+                            <td>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</td>
+                            <td><span class="badge">{{ order.get_status_display }}</span></td>
+                            <td>{% if order.shipment %}{{ order.shipment.get_status_display }}{% else %}—{% endif %}</td>
+                            <td>{% if order.shipment and order.shipment.tracking_number %}{{ order.shipment.tracking_number }}{% else %}—{% endif %}</td>
+                            <td>
+                                <div class="hero__actions">
+                                    <a href="{% url 'dashboard:order_manage' order.order_number %}" class="btn btn--outline btn--sm">Manage</a>
+                                    <a href="{% url 'orders:order_invoice' order.order_number %}" class="btn btn--ghost btn--sm">Invoice</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8">No orders matched your filter criteria.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Orders pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn--outline btn--sm">&larr; Previous</a>
+                {% endif %}
+                <span class="pagination__info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn--outline btn--sm">Next &rarr;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+Hello {{ order.shipping_full_name }},
+
+Thank you for placing order {{ order.order_number }} with {{ site_name }}.
+
+Order Status: {{ order.get_status_display }}
+Items:
+{% for item in items %}- {{ item.product_name }} ({{ item.product_sku }}) x {{ item.quantity }}: {{ currency_symbol }}{{ item.line_total }}
+{% endfor %}
+Total: {{ currency_symbol }}{{ order.total_amount }}
+
+Warm regards,
+{{ site_name }} Team

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.seo_title|default:product.name }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container two-col-grid">
+        <div class="product-gallery" data-gallery>
+            {% if gallery_images %}
+                <div class="product-gallery__stage">
+                    <img
+                        src="{{ gallery_images.0.image.url }}"
+                        alt="{{ gallery_images.0.alt_text|default:product.name }}"
+                        class="product-gallery__main"
+                        data-gallery-main
+                    >
+                </div>
+                {% if gallery_images|length > 1 %}
+                    <div class="product-gallery__thumbs" role="list">
+                        {% for img in gallery_images %}
+                            <button
+                                type="button"
+                                class="product-gallery__thumb {% if forloop.first %}is-active{% endif %}"
+                                data-gallery-thumb
+                                data-image-url="{{ img.image.url }}"
+                                data-image-alt="{{ img.alt_text|default:product.name }}"
+                                aria-label="View image {{ forloop.counter }} of {{ product.name }}"
+                            >
+                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="product-gallery__stage">
+                    <img
+                        src="{% static 'images/cat-' %}{{ product.category.slug }}.jpg"
+                        alt="{{ product.name }}"
+                        class="product-gallery__main"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="product-card__fallback product-gallery__fallback" style="display:none;">
+                        <span class="product-card__vessel-icon" aria-hidden="true"></span>
+                        <span>{{ product.category.name }}</span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <div class="product-card__meta">
+                <a href="{{ product.category.get_absolute_url }}" class="badge">{{ product.category.name }}</a>
+                {% if not product.is_available_for_purchase %}
+                    <span class="badge badge--danger">Out of Stock</span>
+                {% elif stock_item and stock_item.is_low_stock %}
+                    <span class="badge badge--warning">Low Stock • {{ product.available_stock }} left</span>
+                {% else %}
+                    <span class="badge badge--success">In Stock ({{ product.available_stock }} available)</span>
+                {% endif %}
+            </div>
+
+            <h1 class="mt-sm">{{ product.name }}</h1>
+            <p class="text-muted">SKU: {{ product.sku }} • {{ product.material_details }} • {{ product.finish_type }}</p>
+
+            <div class="product-detail__price">
+                <span class="price price--lg">{{ site_settings.currency_symbol|default:"₹" }}{{ product.price }}</span>
+                {% if product.is_on_sale %}
+                    <span class="price-compare">{{ site_settings.currency_symbol|default:"₹" }}{{ product.compare_at_price }}</span>
+                {% endif %}
+            </div>
+
+            <p>{{ product.full_description }}</p>
+
+            {% if product.is_available_for_purchase %}
+                <form method="post" action="{% url 'cart:add_to_cart' product.id %}" class="add-to-cart-form" data-loading-form>
+                    {% csrf_token %}
+                    <label for="id_qty" class="sr-only">Quantity</label>
+                    <input
+                        id="id_qty"
+                        type="number"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        {% if not product.allow_backorder %}max="{{ product.available_stock }}"{% endif %}
+                        class="form-control qty-input"
+                    >
+                    <button type="submit" class="btn btn--outline" data-loading-label="Adding...">
+                        Add to Cart
+                    </button>
+                    <button
+                        type="submit"
+                        formaction="{% url 'cart:buy_now' product.id %}"
+                        class="btn btn--primary"
+                        data-loading-label="Processing..."
+                    >
+                        Buy Now
+                    </button>
+                </form>
+            {% else %}
+                <div class="alert alert--warning mt-md">
+                    <div>This item is currently out of stock and cannot be added to cart.</div>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'products:toggle_wishlist' product.id %}" class="mt-sm" data-wishlist-form>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn--outline btn--sm">
+                    {% if product.id in wishlist_product_ids %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+                </button>
+            </form>
+
+            {% if product.tags.exists %}
+                <div class="category-pills mt-md">
+                    {% for tag in product.tags.all %}
+                        <a href="{% url 'products:product_list' %}?tag={{ tag.slug }}" class="pill">#{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <h2 class="mt-lg">Specifications</h2>
+            <table class="data-table">
+                <tbody>
+                    <tr><th>Material</th><td>{{ product.material_details }}</td></tr>
+                    <tr><th>Finish</th><td>{{ product.finish_type }}</td></tr>
+                    {% if product.capacity_ml %}<tr><th>Capacity</th><td>{{ product.capacity_ml }} ml</td></tr>{% endif %}
+                    {% if product.weight_grams %}<tr><th>Weight</th><td>{{ product.weight_grams }} g</td></tr>{% endif %}
+                    {% if product.dimensions %}<tr><th>Dimensions</th><td>{{ product.dimensions }}</td></tr>{% endif %}
+                    {% for spec in product.specifications.all %}
+                        <tr>
+                            <th>{{ spec.label }}</th>
+                            <td>{{ spec.value }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if product.care_instructions %}
+                <div class="card mt-md">
+                    <div class="card__body">
+                        <h3>Care Instructions</h3>
+                        <p>{{ product.care_instructions }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related_products %}
+        <div class="container mt-lg">
+            <div class="section-header">
+                <div>
+                    <span class="eyebrow">You May Also Appreciate</span>
+                    <h2 class="section-title">Related Copperware</h2>
+                </div>
+                <a href="{{ product.category.get_absolute_url }}" class="section-link">View {{ product.category.name }} &rarr;</a>
+            </div>
+            <div class="grid grid--4" data-gsap-stagger>
+                {% for related in related_products %}
+                    {% include "includes/_product_card.html" with product=related %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="container mt-lg">
+        <h2>Customer Reviews{% if avg_rating %} ({{ avg_rating|floatformat:1 }} / 5){% endif %}</h2>
+        <div class="two-col-grid mt-md">
+            <div>
+                {% for review in reviews %}
+                    <article class="card mb-md">
+                        <div class="card__body">
+                            <strong>{{ review.title }}</strong> — {{ review.rating }}/5
+                            {% if review.is_verified_purchase %}
+                                <span class="badge">Verified Purchase</span>
+                            {% endif %}
+                            <p class="mt-sm">{{ review.comment }}</p>
+                            <small class="text-muted">By {{ review.user.username }} on {{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="text-muted">No reviews yet for this item.</p>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <div class="card__body">
+                    <h3>Write a Review</h3>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'reviews:submit_review' product.slug %}">
+                            {% csrf_token %}
+                            {% for field in review_form %}
+                                <div class="form-group">
+                                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                    {{ field }}
+                                </div>
+                            {% endfor %}
+                            <button type="submit" class="btn btn--primary">Submit Review</button>
+                        </form>
+                    {% else %}
+                        <p><a href="{% url 'accounts:login' %}">Sign in</a> to submit a review.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

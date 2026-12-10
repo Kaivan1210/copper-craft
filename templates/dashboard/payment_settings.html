@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}UPI &amp; WhatsApp Payment Settings — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Payment Configuration</span>
+                <h1 class="section-title">UPI QR &amp; WhatsApp Payment Settings</h1>
+            </div>
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <div class="two-col-grid">
+            <div class="card">
+                <div class="card__body">
+                    <h2>Merchant UPI &amp; WhatsApp Details</h2>
+                    <form method="post" enctype="multipart/form-data" novalidate data-loading-form>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="form-group">
+                                {% if field.field.widget.input_type == "checkbox" %}
+                                    <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+                                {% else %}
+                                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                    {{ field }}
+                                {% endif %}
+                                {% if field.help_text %}<small class="form-help">{{ field.help_text }}</small>{% endif %}
+                                {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn--primary" data-loading-label="Saving...">
+                            Save Payment Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body" style="text-align:center;">
+                    <h2>QR Code Preview</h2>
+                    <p class="text-muted">Customers see this QR code and UPI ID at checkout.</p>
+
+                    <div class="qr-frame mt-md" data-qr-preview-box>
+                        {% if payment_settings and payment_settings.qr_code_image %}
+                            <img
+                                src="{{ payment_settings.qr_code_image.url }}"
+                                alt="Current Merchant UPI QR"
+                                class="qr-frame__img"
+                                id="admin-qr-preview"
+                            >
+                        {% else %}
+                            <div class="empty-state" id="admin-qr-empty">No QR code uploaded yet.</div>
+                        {% endif %}
+                    </div>
+
+                    {% if payment_settings %}
+                        <div class="mt-md" style="text-align:left;">
+                            <p><strong>Merchant Name:</strong> {{ payment_settings.merchant_name }}</p>
+                            <p><strong>UPI ID:</strong> {{ payment_settings.upi_id }}</p>
+                            <p><strong>WhatsApp:</strong> {{ payment_settings.whatsapp_number }}</p>
+                            <p>
+                                <strong>QR Enabled:</strong> {{ payment_settings.enable_qr_payment|yesno:"Yes,No" }} •
+                                <strong>WhatsApp Enabled:</strong> {{ payment_settings.enable_whatsapp_confirmation|yesno:"Yes,No" }}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

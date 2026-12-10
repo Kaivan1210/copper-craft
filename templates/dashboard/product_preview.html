@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Preview: {{ product.name }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<div class="announcement-bar">
+    <div class="container hero__actions" style="justify-content:center;">
+        <span>
+            Staff Preview Mode — Status: <strong>{{ product.get_status_display }}</strong>
+            {% if not product.is_active %}(Hidden from shoppers){% endif %}
+        </span>
+        <a href="{% url 'dashboard:product_edit' product.id %}" class="btn btn--outline-light btn--sm">Edit Product</a>
+        {% if product.status != 'active' or not product.is_active %}
+            <form method="post" action="{% url 'dashboard:product_status_action' product.id 'publish' %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--primary btn--sm">Publish Now</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<section class="section">
+    <div class="container two-col-grid">
+        <div class="product-gallery" data-gallery>
+            {% if gallery_images %}
+                <div class="product-gallery__stage">
+                    <img src="{{ gallery_images.0.image.url }}" alt="{{ product.name }}" class="product-gallery__main" data-gallery-main>
+                </div>
+            {% else %}
+                <div class="product-card__fallback product-gallery__fallback">{{ product.category.name }}</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <span class="badge">{{ product.category.name }}</span>
+            <h1 class="mt-sm">{{ product.name }}</h1>
+            <p class="text-muted">SKU: {{ product.sku }} • {{ product.material_details }} • {{ product.finish_type }}</p>
+            <div class="product-detail__price">
+                <span class="price price--lg">{{ site_settings.currency_symbol|default:"$" }}{{ product.price }}</span>
+                {% if product.is_on_sale %}
+                    <span class="price-compare">{{ site_settings.currency_symbol|default:"$" }}{{ product.compare_at_price }}</span>
+                {% endif %}
+            </div>
+            <p>{{ product.full_description }}</p>
+            <p class="text-muted">Stock available: {{ product.available_stock }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: copper-craft
+    runtime: python
+    plan: free
+    buildCommand: "bash render_build.sh"
+    startCommand: "python manage.py migrate --noinput && python manage.py seed_copper_craft --force && (python manage.py createsuperuser --noinput || true) && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_SETTINGS_MODULE
+        value: "config.settings.prod"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "copper-craft.onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://copper-craft.onrender.com"
+      - key: SQLITE_DB_PATH
+        value: "db.sqlite3"
+      - key: FIREBASE_API_KEY
+        value: "AIzaSyAiSy__F2J8HgORJjTxpaRKg78adZOHQxg"
+      - key: FIREBASE_AUTH_DOMAIN
+        value: "coppershop2011.firebaseapp.com"
+      - key: FIREBASE_PROJECT_ID
+        value: "coppershop2011"
+      - key: FIREBASE_STORAGE_BUCKET
+        value: "coppershop2011.firebasestorage.app"
+      - key: FIREBASE_MESSAGING_SENDER_ID
+        value: "661163875208"
+      - key: FIREBASE_APP_ID
+        value: "1:661163875208:web:7061cd295fee4f1d4bf83d"
+      - key: FIREBASE_MEASUREMENT_ID
+        value: "G-R3P7XZ82S5"

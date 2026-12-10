@@ -1,0 +1,10 @@
+<p>Hello {{ order.shipping_full_name }},</p>
+<p>Thank you for placing order <strong>{{ order.order_number }}</strong> with {{ site_name }}.</p>
+<p><strong>Current Status:</strong> {{ order.get_status_display }}</p>
+<ul>
+{% for item in items %}
+    <li>{{ item.product_name }} ({{ item.product_sku }}) &times; {{ item.quantity }} — {{ currency_symbol }}{{ item.line_total }}</li>
+{% endfor %}
+</ul>
+<p><strong>Total:</strong> {{ currency_symbol }}{{ order.total_amount }}</p>
+<p>Warm regards,<br>{{ site_name }} Team</p>

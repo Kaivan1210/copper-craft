@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Catalog Editor</span>
+                <h1 class="section-title">{{ page_title }}</h1>
+            </div>
+            {% if product %}
+                <div class="hero__actions">
+                    <a href="{% url 'dashboard:product_preview' product.id %}" class="btn btn--outline btn--sm">Preview</a>
+                    {% if product.is_active and product.status == 'active' %}
+                        <a href="{{ product.get_absolute_url }}" class="btn btn--outline btn--sm">View Live Page</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% include "dashboard/_nav.html" %}
+
+        <form method="post" enctype="multipart/form-data" novalidate data-loading-form>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert--error mb-md">{{ form.non_field_errors|join:", " }}</div>
+            {% endif %}
+
+            <div class="two-col-grid">
+                <div>
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>Basic Details</h2>
+                            {% for field in form %}
+                                {% if field.name in "name,sku,slug,category,tags,short_description,full_description" %}
+                                    <div class="form-group">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.help_text %}<small class="form-help">{{ field.help_text }}</small>{% endif %}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>Material &amp; Specifications</h2>
+                            {% for field in form %}
+                                {% if field.name in "material_details,finish_type,weight_grams,dimensions,capacity_ml,care_instructions" %}
+                                    <div class="form-group">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+
+                            <h3 class="mt-md">Additional Specifications</h3>
+                            {{ spec_formset.management_form }}
+                            {% for sform in spec_formset %}
+                                <div class="spec-row">
+                                    {{ sform.id }}
+                                    <div>{{ sform.label }}</div>
+                                    <div>{{ sform.value }}</div>
+                                    <div>{{ sform.display_order }}</div>
+                                    {% if sform.instance.pk %}
+                                        <label class="check-label">{{ sform.DELETE }} Remove</label>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>Pricing, Tax &amp; Visibility</h2>
+                            {% for field in form %}
+                                {% if field.name in "regular_price,sale_price,is_taxable,tax_rate,status,is_featured,is_best_seller" %}
+                                    <div class="form-group">
+                                        {% if field.field.widget.input_type == "checkbox" %}
+                                            <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+                                        {% else %}
+                                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                            {{ field }}
+                                        {% endif %}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>Inventory &amp; Stock</h2>
+                            {% for field in form %}
+                                {% if field.name in "available_stock,low_stock_threshold,allow_backorder" %}
+                                    <div class="form-group">
+                                        {% if field.field.widget.input_type == "checkbox" %}
+                                            <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+                                        {% else %}
+                                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                            {{ field }}
+                                        {% endif %}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>Product Images</h2>
+                            <div class="form-group">
+                                <label for="id_images" class="form-label">Upload New Images (JPG, PNG, WEBP, max 5 MB)</label>
+                                <input id="id_images" type="file" name="images" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" data-image-upload>
+                            </div>
+                            <div class="image-preview-grid" data-image-preview-grid></div>
+
+                            {% if product and product.images.exists %}
+                                <h3 class="mt-md">Existing Gallery</h3>
+                                <div class="gallery-manager">
+                                    {% for img in product.images.all %}
+                                        <div class="gallery-manager__item">
+                                            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="gallery-manager__thumb">
+                                            <div class="gallery-manager__controls">
+                                                <label class="check-label">
+                                                    <input type="radio" name="primary_image_id" value="{{ img.id }}" {% if img.is_primary %}checked{% endif %}>
+                                                    <span>Primary</span>
+                                                </label>
+                                                <label class="form-label">
+                                                    Order:
+                                                    <input type="number" name="sort_order_{{ img.id }}" value="{{ img.sort_order }}" min="0" class="form-control qty-input">
+                                                </label>
+                                                <label class="check-label">
+                                                    <input type="checkbox" name="delete_image_ids" value="{{ img.id }}">
+                                                    <span>Remove</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card mb-md">
+                        <div class="card__body">
+                            <h2>SEO Metadata</h2>
+                            {% for field in form %}
+                                {% if field.name in "seo_title,meta_description" %}
+                                    <div class="form-group">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.errors %}<div class="form-error">{{ field.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__body hero__actions">
+                    <button type="submit" name="submit_action" value="publish" class="btn btn--primary" data-loading-label="Publishing...">
+                        Publish Product
+                    </button>
+                    <button type="submit" name="submit_action" value="save_draft" class="btn btn--outline" data-loading-label="Saving draft...">
+                        Save as Draft
+                    </button>
+                    <button type="submit" name="submit_action" value="save_preview" class="btn btn--outline">
+                        Save &amp; Preview
+                    </button>
+                    {% if product %}
+                        <button type="submit" name="submit_action" value="archive" class="btn btn--ghost">
+                            Archive Product
+                        </button>
+                    {% endif %}
+                    <a href="{% url 'dashboard:product_list' %}" class="btn btn--ghost">Back to List</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

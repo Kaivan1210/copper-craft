@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error (500){% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container error-page">
+        <span class="eyebrow">Error 500</span>
+        <h1>Something went wrong on our end</h1>
+        <p>Please try refreshing the page in a moment or return to the homepage.</p>
+        <a href="{% url 'core:home' %}" class="btn btn--primary">Return Home</a>
+    </div>
+</section>
+{% endblock %}

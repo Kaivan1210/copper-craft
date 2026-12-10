@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice {{ order.order_number }} — {{ site_settings.site_name|default:"Storefront" }}{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container invoice-sheet card">
+        <div class="card__body">
+            <div class="section-header">
+                <div>
+                    <span class="eyebrow">Official Order Receipt</span>
+                    <h1>{{ site_settings.site_name|default:"Copper Craft" }} — Invoice</h1>
+                    <p class="text-muted">
+                        {% if site_settings and site_settings.business_address %}{{ site_settings.business_address }} • {% endif %}
+                        {% if site_settings and site_settings.contact_email %}{{ site_settings.contact_email }}{% endif %}
+                    </p>
+                </div>
+                <div class="no-print">
+                    <button type="button" class="btn btn--primary btn--sm" onclick="window.print()">Print Invoice</button>
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn--outline btn--sm">Back</a>
+                </div>
+            </div>
+
+            <div class="two-col-grid mt-md mb-md">
+                <div>
+                    <p>
+                        <strong>Order Number:</strong> {{ order.order_number }}<br>
+                        <strong>Order Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}<br>
+                        <strong>Order Status:</strong> {{ order.get_status_display }}<br>
+                        <strong>Payment:</strong> {% if payment %}{{ payment.get_status_display }} ({{ payment.transaction_reference }}){% else %}Pending{% endif %}
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <strong>Billed / Shipped To:</strong><br>
+                        {{ order.shipping_full_name }}<br>
+                        {{ order.email }} • {{ order.shipping_phone }}<br>
+                        {{ order.shipping_address_line1 }}{% if order.shipping_address_line2 %}, {{ order.shipping_address_line2 }}{% endif %}<br>
+                        {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}, {{ order.shipping_country }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Item</th>
+                            <th>Unit Price</th>
+                            <th>Qty</th>
+                            <th>Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product_sku }}</td>
+                                <td>{{ item.product_name }}</td>
+                                <td>{{ site_settings.currency_symbol|default:"₹" }}{{ item.unit_price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ site_settings.currency_symbol|default:"₹" }}{{ item.line_total }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="invoice-totals mt-md">
+                <dl class="summary-lines">
+                    <div class="summary-line"><dt>Subtotal</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.subtotal }}</dd></div>
+                    {% if order.discount_amount > 0 %}
+                        <div class="summary-line"><dt>Discount ({{ order.coupon_code }})</dt><dd>-{{ site_settings.currency_symbol|default:"₹" }}{{ order.discount_amount }}</dd></div>
+                    {% endif %}
+                    {% if order.tax_amount > 0 %}
+                        <div class="summary-line"><dt>Tax</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.tax_amount }}</dd></div>
+                    {% endif %}
+                    <div class="summary-line"><dt>Shipping</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.shipping_cost }}</dd></div>
+                    <div class="summary-line summary-line--total"><dt>Total</dt><dd>{{ site_settings.currency_symbol|default:"₹" }}{{ order.total_amount }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
