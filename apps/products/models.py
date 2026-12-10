@@ -1,4 +1,5 @@
 from decimal import Decimal
+from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -253,6 +254,20 @@ class ProductImage(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"Image for {self.product.name}"
+
+    @property
+    def display_url(self) -> str:
+        """Serve direct static CDN path on Vercel when ephemeral /tmp media does not persist."""
+        if getattr(settings, "IS_VERCEL", False):
+            rel = str(self.image.name or "").lstrip("/")
+            if not (Path(settings.MEDIA_ROOT) / rel).is_file():
+                static_url = settings.STATIC_URL.rstrip("/")
+                sku = (self.product.sku or "").strip().lower()
+                if sku.startswith("cc-wp-"):
+                    return f"{static_url}/images/products/{sku}.jpg"
+                if self.product and self.product.category_id:
+                    return f"{static_url}/images/cat-{self.product.category.slug}.jpg"
+        return self.image.url
 
     def save(self, *args, **kwargs):
         if not self.pk and self.image and hasattr(self.image, "file"):

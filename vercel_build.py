@@ -28,8 +28,6 @@ def main() -> None:
         )
         raise SystemExit(1)
 
-    run_step(["collectstatic", "--noinput"])
-
     if os.environ.get("DATABASE_URL", "").strip():
         run_step(["migrate", "--noinput"])
         run_step(["seed_copper_craft", "--force"])
@@ -42,6 +40,8 @@ def main() -> None:
             )
         ):
             run_step(["createsuperuser", "--noinput"], allow_failure=True)
+
+    run_step(["collectstatic", "--noinput"])
 
 
 if __name__ == "__main__":

@@ -242,7 +242,13 @@
                             <span>C</span>
                         </span>
                         {% if category.image %}
-                            <img src="{{ category.image.url }}" alt="{{ category.name }}" class="card__img category-card__img" loading="lazy">
+                            <img
+                                src="{{ category.image.url }}"
+                                alt="{{ category.name }}"
+                                class="card__img category-card__img"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.src='{% static 'images/cat-' %}{{ category.slug }}.jpg';"
+                            >
                         {% else %}
                             <img
                                 src="{% static 'images/cat-' %}{{ category.slug }}.jpg"
@@ -349,7 +355,13 @@
 
                 <div class="story-grid__media">
                     {% if brand_story.image %}
-                        <img src="{{ brand_story.image.url }}" alt="{{ brand_story.headline }}" class="story-image" loading="lazy">
+                        <img
+                            src="{{ brand_story.image.url }}"
+                            alt="{{ brand_story.headline }}"
+                            class="story-image"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='{% static 'images/brand-story-craft.jpg' %}';"
+                        >
                     {% else %}
                         <img
                             src="{% static 'images/brand-story-craft.jpg' %}"

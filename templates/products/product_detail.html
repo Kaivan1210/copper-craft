@@ -11,7 +11,7 @@
             {% if gallery_images %}
                 <div class="product-gallery__stage">
                     <img
-                        src="{{ gallery_images.0.image.url }}"
+                        src="{{ gallery_images.0.display_url }}"
                         alt="{{ gallery_images.0.alt_text|default:product.name }}"
                         class="product-gallery__main"
                         data-gallery-main
@@ -25,11 +25,11 @@
                                 type="button"
                                 class="product-gallery__thumb {% if forloop.first %}is-active{% endif %}"
                                 data-gallery-thumb
-                                data-image-url="{{ img.image.url }}"
+                                data-image-url="{{ img.display_url }}"
                                 data-image-alt="{{ img.alt_text|default:product.name }}"
                                 aria-label="View image {{ forloop.counter }} of {{ product.name }}"
                             >
-                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+                                <img src="{{ img.display_url }}" alt="{{ img.alt_text|default:product.name }}">
                             </button>
                         {% endfor %}
                     </div>

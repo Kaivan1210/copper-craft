@@ -58,6 +58,7 @@
                                 alt="UPI QR Code for {{ payment_settings.merchant_name }}"
                                 class="qr-frame__img"
                                 id="upi-qr-image"
+                                onerror="this.onerror=null;this.src='{% static 'images/upi-qr-default.jpg' %}';"
                             >
                         </div>
 

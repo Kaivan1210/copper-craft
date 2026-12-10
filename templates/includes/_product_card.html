@@ -4,7 +4,7 @@
         <a href="{{ product.get_absolute_url }}" class="product-card__media">
             {% if product.primary_image %}
                 <img
-                    src="{{ product.primary_image.image.url }}"
+                    src="{{ product.primary_image.display_url }}"
                     alt="{{ product.primary_image.alt_text|default:product.name }}"
                     class="card__img product-card__img"
                     loading="lazy"
