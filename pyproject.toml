@@ -2,6 +2,20 @@
 name = "copper-craft"
 version = "1.0.0"
 requires-python = ">=3.12,<3.13"
+dependencies = [
+    "Django==5.1.15",
+    "dj-database-url>=2.2.0",
+    "psycopg2-binary>=2.9.9",
+    "python-dotenv>=1.0.1",
+    "pillow>=11.0.0",
+    "whitenoise>=6.8.0",
+    "gunicorn>=23.0.0",
+    "firebase-admin>=6.6.0",
+    "google-auth>=2.35.0",
+    "requests>=2.32.0",
+    "razorpay>=1.4.2",
+    "setuptools>=75.0.0,<81",
+]
 
 [tool.vercel]
 entrypoint = "config.wsgi:application"
