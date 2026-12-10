@@ -8,6 +8,7 @@
                     alt="{{ product.primary_image.alt_text|default:product.name }}"
                     class="card__img product-card__img"
                     loading="lazy"
+                    onerror="this.onerror=null;this.src='{% static 'images/cat-' %}{{ product.category.slug }}.jpg';"
                 >
             {% else %}
                 <img

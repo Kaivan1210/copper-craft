@@ -18,7 +18,7 @@ from apps.core.models import (
     PromotionalBanner,
     ValueProposition,
 )
-from apps.products.models import Category, Product
+from apps.products.models import Category, Product, ProductImage
 from apps.reviews.models import ProductReview
 
 
@@ -198,6 +198,50 @@ SEEDED_MEDIA_FALLBACK_ALIASES = {
 }
 
 
+def _resolve_static_image_subpath(normalized: str) -> str | None:
+    """Resolve a public media path (including UUID-named seeded files) to a bundled static/images subpath."""
+    static_images_root = Path(settings.BASE_DIR) / "static" / "images"
+
+    if (static_images_root / normalized).is_file():
+        return normalized
+
+    filename = PurePosixPath(normalized).name
+    mapped_name = SEEDED_MEDIA_FALLBACK_ALIASES.get(filename, filename)
+    if (static_images_root / mapped_name).is_file():
+        return mapped_name
+    if (static_images_root / "products" / mapped_name).is_file():
+        return f"products/{mapped_name}"
+
+    # Look up UUID-renamed seeded database records so every product/category/QR maps dynamically
+    if normalized.startswith("products/"):
+        prod_img = (
+            ProductImage.objects.select_related("product", "product__category")
+            .filter(image=normalized)
+            .first()
+        )
+        if prod_img and prod_img.product:
+            sku = (prod_img.product.sku or "").strip().lower()
+            if sku.startswith("cc-wp-"):
+                return f"products/{sku}.jpg"
+            if prod_img.product.category:
+                return f"cat-{prod_img.product.category.slug}.jpg"
+    elif normalized.startswith("categories/"):
+        cat = Category.objects.filter(image=normalized).first()
+        if cat:
+            return f"cat-{cat.slug}.jpg"
+    elif normalized.startswith("story/"):
+        return "brand-story-craft.jpg"
+    elif normalized.startswith("payments/qr_codes/"):
+        return "upi-qr-default.jpg"
+
+    if getattr(settings, "IS_VERCEL", False):
+        if mapped_name.startswith("cc-wp-"):
+            return f"products/{mapped_name}"
+        if mapped_name.startswith(("cat-", "brand-story-", "upi-qr-", "hero-")):
+            return mapped_name
+    return None
+
+
 def serve_public_media(request, path):
     """Serve public storefront/QR media in production while blocking private screenshots."""
     normalized = path.replace("\\", "/").lstrip("/")
@@ -210,16 +254,13 @@ def serve_public_media(request, path):
     if (media_root / normalized).is_file():
         return static_serve(request, normalized, document_root=media_root)
 
-    # Serverless hosts (e.g. Vercel) have ephemeral /tmp media; fall back to bundled static assets
-    static_images_root = Path(settings.BASE_DIR) / "static" / "images"
-    if (static_images_root / normalized).is_file():
-        return static_serve(request, normalized, document_root=static_images_root)
-
-    filename = PurePosixPath(normalized).name
-    mapped_name = SEEDED_MEDIA_FALLBACK_ALIASES.get(filename, filename)
-    if (static_images_root / mapped_name).is_file():
-        return static_serve(request, mapped_name, document_root=static_images_root)
-    if (static_images_root / "products" / mapped_name).is_file():
-        return static_serve(request, f"products/{mapped_name}", document_root=static_images_root)
+    static_subpath = _resolve_static_image_subpath(normalized)
+    if static_subpath:
+        static_images_root = Path(settings.BASE_DIR) / "static" / "images"
+        if (static_images_root / static_subpath).is_file():
+            return static_serve(request, static_subpath, document_root=static_images_root)
+        if getattr(settings, "IS_VERCEL", False):
+            static_url = settings.STATIC_URL.rstrip("/")
+            return redirect(f"{static_url}/images/{static_subpath}")
 
     return static_serve(request, normalized, document_root=media_root)

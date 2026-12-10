@@ -15,6 +15,7 @@
                         alt="{{ gallery_images.0.alt_text|default:product.name }}"
                         class="product-gallery__main"
                         data-gallery-main
+                        onerror="this.onerror=null;this.src='{% static 'images/cat-' %}{{ product.category.slug }}.jpg';"
                     >
                 </div>
                 {% if gallery_images|length > 1 %}

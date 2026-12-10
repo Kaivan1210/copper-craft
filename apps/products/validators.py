@@ -95,8 +95,11 @@ def optimize_image_file(file_obj, max_dimension: int = MAX_IMAGE_DIMENSION) -> C
 
             buffer = BytesIO()
             save_kwargs = {"optimize": True}
-            if fmt in {"JPEG", "WEBP"}:
-                save_kwargs["quality"] = 85
+            if fmt == "JPEG":
+                save_kwargs["quality"] = 94
+                save_kwargs["subsampling"] = 0
+            elif fmt == "WEBP":
+                save_kwargs["quality"] = 92
             img.save(buffer, format=fmt, **save_kwargs)
             buffer.seek(0)
             return ContentFile(buffer.read(), name=Path(file_obj.name).name)
